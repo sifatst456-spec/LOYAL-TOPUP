@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sifat TopUp Hub - Pro Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Hind Siliguri', sans-serif; box-sizing: border-box; }
+    body { background: radial-gradient(circle at top, #1f1140 0%, #090614 60%, #05030b 100%); color: #f8fafc; margin: 0; min-height: 100vh; }
+    .glass { background: rgba(18, 12, 36, 0.96); backdrop-filter: blur(14px); border: 1px solid rgba(168, 85, 247, 0.24); }
+    .card { background: #161029; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; }
+    .btn-grad { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; font-weight: 700; border-radius: 12px; transition: 0.18s; }
+    .btn-grad:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .inp { width: 100%; background: #0d0919; border: 1px solid rgba(139,92,246,0.32); border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #fff; outline: none; }
+    .inp:focus { border-color: #e879f9; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #cbd5e1; text-align: left; transition: 0.15s; }
+    .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .nav-item.active { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; box-shadow: 0 8px 22px rgba(139,92,246,0.3); }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN GATE -->
+  <div id="adm-login-gate" class="min-h-screen flex items-center justify-center p-4">
+    <div class="card w-full max-w-sm p-6 space-y-4 border-fuchsia-500/30 shadow-2xl">
+      <div class="text-center space-y-1.5">
+        <div class="w-14 h-14 rounded-2xl btn-grad mx-auto flex items-center justify-center text-2xl"><i class="fa-solid fa-crown"></i></div>
+        <h1 class="text-xl font-bold">Pro Admin Control</h1>
+        <p class="text-xs text-slate-400">Sifat TopUp Hub Cloud Manager</p>
+      </div>
+      <input id="adm-user" type="text" placeholder="Username" class="inp" value="admin">
+      <input id="adm-pass" type="password" placeholder="Password" class="inp" onkeydown="if(event.key==='Enter')admLogin()">
+      <button type="button" onclick="admLogin()" class="w-full btn-grad py-3 text-sm">Login to Dashboard</button>
+      <p id="adm-login-err" class="text-xs text-rose-400 text-center hidden">ভুল ইউজারনেম বা পাসওয়ার্ড!</p>
+    </div>
+  </div>
+
+  <!-- MAIN SHELL -->
+  <div id="adm-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <aside class="lg:w-64 glass border-b lg:border-b-0 lg:border-r border-fuchsia-500/20 p-4 flex flex-col justify-between shrink-0">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl btn-grad flex items-center justify-center"><i class="fa-solid fa-sliders"></i></div>
+            <div><p class="font-bold text-sm">Sifat Admin</p><p id="adm-sync-status" class="text-[10px] text-emerald-300">Ready</p></div>
+          </div>
+          <button type="button" onclick="pullCloudState(true)" title="Sync Now" class="bg-[#231842] border border-violet-500/30 px-2.5 py-1.5 rounded-lg text-xs hover:bg-violet-600/30"><i class="fa-solid fa-rotate-right"></i></button>
+        </div>
+        <nav class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5">
+          <button type="button" onclick="showTab('dash')" id="nav-dash" class="nav-item active"><i class="fa-solid fa-chart-pie w-4"></i>Dashboard</button>
+          <button type="button" onclick="showTab('orders')" id="nav-orders" class="nav-item"><i class="fa-solid fa-bag-shopping w-4"></i>Orders</button>
+          <button type="button" onclick="showTab('addmoney')" id="nav-addmoney" class="nav-item"><i class="fa-solid fa-wallet w-4"></i>Add Money</button>
+          <button type="button" onclick="showTab('payments')" id="nav-payments" class="nav-item"><i class="fa-solid fa-credit-card w-4"></i>Payment Methods</button>
+          <button type="button" onclick="showTab('cats')" id="nav-cats" class="nav-item"><i class="fa-solid fa-layer-group w-4"></i>Categories</button>
+          <button type="button" onclick="showTab('popup')" id="nav-popup" class="nav-item"><i class="fa-solid fa-window-restore w-4"></i>Welcome Popup</button>
+          <button type="button" onclick="showTab('pixels')" id="nav-pixels" class="nav-item"><i class="fa-solid fa-code w-4"></i>Pixels & SEO</button>
+          <button type="button" onclick="showTab('codes')" id="nav-codes" class="nav-item"><i class="fa-solid fa-ticket w-4"></i>UniPin Codes</button>
+          <button type="button" onclick="showTab('vouchers')" id="nav-vouchers" class="nav-item"><i class="fa-solid fa-tags w-4"></i>Vouchers</button>
+          <button type="button" onclick="showTab('users')" id="nav-users" class="nav-item"><i class="fa-solid fa-users w-4"></i>Users</button>
+          <button type="button" onclick="showTab('settings')" id="nav-settings" class="nav-item"><i class="fa-solid fa-gear w-4"></i>Site & Banners</button>
+        </nav>
+      </div>
+      <div class="pt-4 space-y-2">
+        <a href="index.html" target="_blank" class="w-full bg-violet-600/25 border border-violet-400/40 text-violet-200 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2"><i class="fa-solid fa-arrow-up-right-from-square"></i>Open User Panel</a>
+        <button type="button" onclick="admLogout()" class="w-full bg-rose-600/20 border border-rose-500/40 text-rose-300 py-2 rounded-xl text-xs font-bold">Logout</button>
+      </div>
+    </aside>
+
+    <main class="flex-1 p-4 sm:p-6 max-w-6xl mx-auto w-full space-y-5">
+      <!-- DASHBOARD -->
+      <section id="sec-dash" class="space-y-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="card p-4"><p class="text-xs text-slate-400">Total Users</p><p id="st-users" class="text-2xl font-bold text-fuchsia-300 mt-1">0</p></div>
+          <div class="card p-4"><p class="text-xs text-slate-400">Total Orders</p><p id="st-orders" class="text-2xl font-bold text-emerald-300 mt-1">0</p></div>
+          <div class="card p-4"><p class="text-xs text-slate-400">Pending Add Money</p><p id="st-am" class="text-2xl font-bold text-amber-300 mt-1">0</p></div>
+          <div class="card p-4"><p class="text-xs text-slate-400">Revenue (Delivered)</p><p id="st-rev" class="text-2xl font-bold text-sky-300 mt-1">৳0</p></div>
+        </div>
+        <div class="card p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold">Cloud Sync Status</h2>
+            <p class="text-xs text-slate-400">যেকোনো সেটিংস বা পেমেন্ট মেথড সেভ করলে ইউজার প্যানেলে সাথে সাথে সিঙ্ক হয়।</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="pullCloudState(true)" class="bg-[#231842] border border-violet-400/30 px-4 py-2 rounded-xl text-xs font-bold">Pull Cloud</button>
+            <button type="button" onclick="saveAndSync('Full Cloud Push Done!')" class="btn-grad px-4 py-2 text-xs">Force Push</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ORDERS MANAGEMENT -->
+      <section id="sec-orders" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold">Orders Management</h2>
+          <div class="flex flex-wrap gap-1.5" id="ord-filter-btns">
+            <button type="button" onclick="setOrdFilter('ALL')" data-f="ALL" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-600 text-white">All</button>
+            <button type="button" onclick="setOrdFilter('Pending')" data-f="Pending" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#231842] text-slate-300">Pending</button>
+            <button type="button" onclick="setOrdFilter('Delivered')" data-f="Delivered" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#231842] text-slate-300">Delivered</button>
+            <button type="button" onclick="setOrdFilter('Cancelled')" data-f="Cancelled" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#231842] text-slate-300">Cancelled</button>
+          </div>
+        </div>
+        <input id="ord-search" oninput="renderAdmin()" type="text" placeholder="Order ID, Email, UID বা TrxID দিয়ে খুঁজুন..." class="inp">
+        <div id="adm-orders-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ADD MONEY -->
+      <section id="sec-addmoney" class="hidden space-y-3">
+        <h2 class="text-lg font-bold">Add Money Requests</h2>
+        <div id="adm-am-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- DYNAMIC PAYMENT METHODS -->
+      <section id="sec-payments" class="hidden space-y-4">
+        <div class="card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="pm-form-title" class="text-base font-bold">নতুন পেমেন্ট মেথড যোগ করুন (Add Money + Order)</h2>
+            <button type="button" onclick="resetPmForm()" class="text-xs text-slate-400 hover:text-white">Reset</button>
+          </div>
+          <input id="pm-edit-id" type="hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input id="pm-name" type="text" placeholder="নাম (যেমন: Rocket, Upay, Binance)" class="inp">
+            <input id="pm-number" type="text" placeholder="নম্বর / ওয়ালেট অ্যাড্রেস" class="inp font-mono">
+            <input id="pm-mode" type="text" placeholder="মোড (Send Money / Cash Out)" class="inp" value="Send Money">
+            <input id="pm-color" type="color" value="#8b5cf6" class="inp h-[42px] p-1 cursor-pointer">
+          </div>
+          <input id="pm-note" type="text" placeholder="নির্দেশনা / নোট (ঐচ্ছিক)" class="inp">
+          <div class="flex flex-wrap gap-4 text-xs font-semibold">
+            <label class="flex items-center gap-2 cursor-pointer"><input id="pm-addmoney" type="checkbox" checked class="accent-fuchsia-500">Add Money-তে দেখাবে</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input id="pm-order" type="checkbox" checked class="accent-fuchsia-500">Order Checkout-এ দেখাবে</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input id="pm-active" type="checkbox" checked class="accent-emerald-500">Active</label>
+          </div>
+          <button type="button" onclick="savePaymentMethod()" class="btn-grad px-6 py-2.5 text-sm"><i class="fa-solid fa-plus mr-1"></i>Save Payment Method & Sync</button>
+        </div>
+        <div id="adm-pm-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- CATEGORIES & PACKAGES -->
+      <section id="sec-cats" class="hidden space-y-4">
+        <div class="card p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 id="cat-form-title" class="text-base font-bold">নতুন ক্যাটাগরি ও প্যাকেজ তৈরি করুন</h2>
+            <button type="button" onclick="resetCatForm()" class="text-xs text-slate-400 hover:text-white">Reset</button>
+          </div>
+          <input id="cat-edit-id" type="hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input id="cat-name" type="text" placeholder="ক্যাটাগরির নাম" class="inp">
+            <input id="cat-slot" type="number" placeholder="Slot (1, 2...)" class="inp" value="1">
+            <input id="cat-badge" type="text" placeholder="Badge (Auto / Fast)" class="inp" value="Auto / Fast">
+            <input id="cat-img" type="text" placeholder="Image URL" class="inp" value="https://placehold.co/400x320/6d28d9/ffffff?text=TOPUP">
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-fuchsia-300">Packages (নাম, দাম, টাইপ)</label>
+              <button type="button" onclick="addPkgRow()" class="bg-violet-600/30 border border-violet-400/40 text-violet-200 px-3 py-1 rounded-lg text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i>Add Package</button>
+            </div>
+            <div id="pkg-rows" class="space-y-2"></div>
+          </div>
+          <button type="button" onclick="saveCategory()" class="btn-grad px-6 py-2.5 text-sm"><i class="fa-solid fa-floppy-disk mr-1"></i>Save Category & Sync</button>
+        </div>
+        <div id="adm-cats-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- POPUP CUSTOMIZER -->
+      <section id="sec-popup" class="hidden space-y-4">
+        <div class="card p-5 space-y-4 max-w-2xl">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold">Welcome Popup Customizer</h2>
+            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer"><input id="pop-enabled" type="checkbox" class="w-4 h-4 accent-fuchsia-500">Popup Active</label>
+          </div>
+          <input id="pop-title" type="text" placeholder="Popup Title" class="inp">
+          <textarea id="pop-body" rows="3" placeholder="Popup Description / Offer Text" class="inp"></textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="pop-img" type="text" placeholder="Popup Banner URL" class="inp">
+            <input id="pop-btn-text" type="text" placeholder="Button Text" class="inp">
+            <input id="pop-btn-url" type="text" placeholder="Button Link (#topup বা URL)" class="inp">
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="savePopup()" class="btn-grad px-6 py-2.5 text-sm">Save Popup & Sync</button>
+            <button type="button" onclick="previewPopup()" class="bg-[#231842] border border-fuchsia-400/30 px-4 py-2.5 rounded-xl text-xs font-bold">Preview</button>
+          </div>
+        </div>
+        <div id="adm-pop-preview" class="hidden max-w-[360px] flex flex-col items-center gap-3 p-4 rounded-3xl bg-slate-900/70 border border-white/10">
+          <div class="w-full rounded-3xl overflow-hidden bg-white text-slate-900 shadow-xl">
+            <img id="prev-pop-img" src="" class="w-full h-40 object-cover">
+            <div class="p-4 text-center space-y-1.5">
+              <h3 id="prev-pop-title" class="font-bold text-sm"></h3>
+              <p id="prev-pop-body" class="text-xs text-slate-700"></p>
+              <span id="prev-pop-btn" class="inline-block text-xs font-bold text-blue-600 underline"></span>
+            </div>
+          </div>
+          <span class="bg-white text-blue-700 border-2 border-blue-600 rounded-full px-6 py-1.5 text-xs font-extrabold">✕ CLOSE</span>
+        </div>
+      </section>
+
+      <!-- PIXELS -->
+      <section id="sec-pixels" class="hidden space-y-4">
+        <div class="card p-5 space-y-4 max-w-2xl">
+          <h2 class="text-base font-bold">Tracking Pixels & Scripts</h2>
+          <div><label class="text-xs text-slate-400 block mb-1">Meta Pixel ID</label><input id="px-meta" type="text" placeholder="123456789012345" class="inp font-mono"></div>
+          <div><label class="text-xs text-slate-400 block mb-1">Google Analytics (GA4) ID</label><input id="px-ga" type="text" placeholder="G-XXXXXXXXXX" class="inp font-mono"></div>
+          <div><label class="text-xs text-slate-400 block mb-1">Custom Head Script</label><textarea id="px-head" rows="4" placeholder="<script>...</script>" class="inp font-mono"></textarea></div>
+          <button type="button" onclick="savePixels()" class="btn-grad px-6 py-2.5 text-sm">Save Pixels & Sync</button>
+        </div>
+      </section>
+
+      <!-- CODES, VOUCHERS, USERS -->
+      <section id="sec-codes" class="hidden space-y-4">
+        <div class="card p-5 space-y-3">
+          <h2 class="text-base font-bold">UniPin Codes Bulk Add</h2>
+          <textarea id="bulk-codes" rows="4" placeholder="প্রতি লাইনে একটি কোড দিন..." class="inp font-mono"></textarea>
+          <button type="button" onclick="addBulkCodes()" class="btn-grad px-5 py-2 text-xs">Add Codes</button>
+        </div>
+        <div id="adm-codes-list" class="space-y-2"></div>
+      </section>
+      <section id="sec-vouchers" class="hidden space-y-4">
+        <div class="card p-5 space-y-3">
+          <h2 class="text-base font-bold">Create Voucher</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <input id="v-code" type="text" placeholder="Code (SIFAT10)" class="inp uppercase">
+            <select id="v-type" class="inp"><option value="percent">Percent (%)</option><option value="fixed">Fixed (৳)</option></select>
+            <input id="v-val" type="number" placeholder="Value" class="inp" value="10">
+            <button type="button" onclick="addVoucher()" class="btn-grad py-2 text-xs">Add Voucher</button>
+          </div>
+        </div>
+        <div id="adm-vouchers-list" class="space-y-2"></div>
+      </section>
+      <section id="sec-users" class="hidden space-y-3">
+        <h2 class="text-lg font-bold">Users Management</h2>
+        <div id="adm-users-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- SITE & BANNERS -->
+      <section id="sec-settings" class="hidden space-y-4">
+        <div class="card p-5 space-y-3">
+          <h2 class="text-base font-bold">Site, Support Links & Banners</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <input id="s-name" type="text" placeholder="Site Name" class="inp">
+            <input id="s-tag" type="text" placeholder="Owner Tag" class="inp">
+            <input id="s-logo" type="text" placeholder="Logo URL" class="inp">
+            <input id="s-admin" type="text" placeholder="Support Admin Link" class="inp">
+            <input id="s-tg" type="text" placeholder="Telegram Channel Link" class="inp">
+            <input id="s-grp" type="text" placeholder="Telegram Group Link" class="inp">
+            <input id="s-yt" type="text" placeholder="YouTube Channel Link" class="inp">
+            <input id="s-mail" type="text" placeholder="Support Email" class="inp">
+          </div>
+          <input id="s-marquee" type="text" placeholder="Notice / Marquee" class="inp">
+          <textarea id="s-warning" rows="3" placeholder="Rules & Conditions" class="inp"></textarea>
+          <textarea id="s-banners" rows="2" placeholder="Banner URLs (কমা বা নতুন লাইনে)" class="inp"></textarea>
+          <button type="button" onclick="saveSettings()" class="btn-grad px-6 py-2.5 text-sm">Save & Sync to User Panel</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="adm-toast" class="hidden fixed top-16 right-5 z-50 bg-emerald-600 text-white px-4 py-2 rounded-full text-xs font-semibold shadow-lg"></div>
+
+<script>
+  const SUPABASE_URL = "https://wglzzthnyrjoycuzmbcg.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_hLbs6eDsyrQaSi6kKBuv_Q_PcVLBHPN";
+  const STATE_ID = "sifat_topup_v3";
+  const ADMIN_USER = "admin";
+  const ADMIN_PASS = "sifat1234";
+  const sbHeaders = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' };
+
+  const defaultState = {
+    settings: { siteName: "Sifat TopUp Hub", ownerTag: "Official FF TopUp • Sifat", logo: "https://placehold.co/160x160/8b5cf6/ffffff?text=ST", supportTelegram: "https://t.me/", telegramChannel: "https://t.me/", telegramGroup: "https://t.me/", youtubeChannel: "https://youtube.com/", supportEmail: "support@sifattopup.com", addMoneyAmounts: [22,50,100,200,500,1000], marquee: "স্বাগতম! সঠিক UID দিয়ে অর্ডার করুন।", warning: "১. সঠিক Player ID দিয়ে অর্ডার করুন।" },
+    paymentMethods: [
+      { id: "bkash", name: "bKash", number: "01700000000", mode: "Send Money", note: "", color: "#e11d48", active: true, forAddMoney: true, forOrder: true },
+      { id: "nagad", name: "Nagad", number: "01736734514", mode: "Send Money", note: "", color: "#ea580c", active: true, forAddMoney: true, forOrder: true }
+    ],
+    popup: { enabled: true, title: "বিশ্বস্ত ও দ্রুত গেম টপ-আপ", body: "সবথেকে কম দামে টপ করার জন্য সেরা ওয়েবসাইট। ১০০% বিশ্বস্ত ও দ্রুত ডেলিভারিতে অর্ডার করুন নিশ্চিন্তে ❤️", img: "https://placehold.co/800x440/1d4ed8/ffffff?text=SIFAT+TOPUP+BD", btnText: "টপ-আপ দেখুন", btnUrl: "#topup" },
+    pixels: { metaId: "", gaId: "", customHead: "" },
+    banners: ["https://placehold.co/960x420/4c1d95/f472b6?text=FF+UID+TOPUP+BD"],
+    tutorials: [{ title: "কীভাবে UID TopUp করবেন", url: "https://youtube.com/" }],
+    categories: [], vouchers: [], unipinCodes: [], users: [], currentUserEmail: null, orders: [], addMoneyReqs: []
+  };
+
+  function mergeState(raw) {
+    if (!raw || typeof raw !== 'object') return structuredClone(defaultState);
+    const merged = { ...structuredClone(defaultState), ...raw, settings: { ...defaultState.settings, ...(raw.settings || {}) }, popup: { ...defaultState.popup, ...(raw.popup || {}) }, pixels: { ...defaultState.pixels, ...(raw.pixels || {}) } };
+    if (!Array.isArray(merged.paymentMethods) || !merged.paymentMethods.length) merged.paymentMethods = structuredClone(defaultState.paymentMethods);
+    return merged;
+  }
+
+  let st = mergeState(JSON.parse(localStorage.getItem('sifat_topup_v3') || 'null'));
+  let ordFilter = 'ALL';
+
+  function toast(m) { const el = document.getElementById('adm-toast'); el.innerText = m; el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 2200); }
+  function copyVal(v) { if (!v) return; navigator.clipboard?.writeText(String(v)); toast('কপি হয়েছে: ' + v); }
+
+  function admLogin() {
+    if (document.getElementById('adm-user').value.trim() === ADMIN_USER && document.getElementById('adm-pass').value === ADMIN_PASS) {
+      sessionStorage.setItem('sifat_adm_ok', '1');
+      document.getElementById('adm-login-gate').classList.add('hidden');
+      document.getElementById('adm-shell').classList.remove('hidden');
+      resetCatForm(); resetPmForm(); pullCloudState(true);
+    } else document.getElementById('adm-login-err').classList.remove('hidden');
+  }
+  function admLogout() { sessionStorage.removeItem('sifat_adm_ok'); location.reload(); }
+
+  function showTab(id) {
+    document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+    document.getElementById('sec-' + id).classList.remove('hidden');
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    document.getElementById('nav-' + id).classList.add('active');
+    renderAdmin();
+  }
+
+  function setOrdFilter(f) {
+    ordFilter = f;
+    document.querySelectorAll('#ord-filter-btns button').forEach(b => {
+      b.className = b.dataset.f === f ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-600 text-white' : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-[#231842] text-slate-300';
+    });
+    renderAdmin();
+  }
+
+  async function pullCloudState(showMsg = false) {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/site_state?id=eq.${encodeURIComponent(STATE_ID)}&select=data`, { headers: sbHeaders });
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows.length && rows[0].data) {
+        st = mergeState(rows[0].data);
+        localStorage.setItem('sifat_topup_v3', JSON.stringify(st));
+        document.getElementById('adm-sync-status').innerText = 'Synced • ' + new Date().toLocaleTimeString('bn-BD');
+        fillAllForms(); renderAdmin();
+        if (showMsg) toast('Cloud থেকে সিঙ্ক হয়েছে!');
+      }
+    } catch (_) { document.getElementById('adm-sync-status').innerText = 'Offline'; }
+  }
+
+  async function saveAndSync(msg = 'Save ও Sync হয়েছে!') {
+    localStorage.setItem('sifat_topup_v3', JSON.stringify(st));
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/site_state?on_conflict=id`, {
+        method: 'POST', headers: { ...sbHeaders, 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify([{ id: STATE_ID, data: st, updated_at: new Date().toISOString() }])
+      });
+      document.getElementById('adm-sync-status').innerText = 'Pushed • ' + new Date().toLocaleTimeString('bn-BD');
+      toast(msg);
+    } catch (_) { toast('লোকাল সেভ হয়েছে'); }
+    renderAdmin();
+  }
+
+  function resetPmForm() {
+    document.getElementById('pm-form-title').innerText = 'নতুন পেমেন্ট মেথড যোগ করুন (Add Money + Order)';
+    document.getElementById('pm-edit-id').value = ''; document.getElementById('pm-name').value = ''; document.getElementById('pm-number').value = '';
+    document.getElementById('pm-mode').value = 'Send Money'; document.getElementById('pm-note').value = ''; document.getElementById('pm-color').value = '#8b5cf6';
+    document.getElementById('pm-addmoney').checked = true; document.getElementById('pm-order').checked = true; document.getElementById('pm-active').checked = true;
+  }
+  function editPm(id) {
+    const m = st.paymentMethods.find(x => x.id === id); if (!m) return;
+    showTab('payments');
+    document.getElementById('pm-form-title').innerText = 'পেমেন্ট মেথড এডিট করুন';
+    document.getElementById('pm-edit-id').value = m.id; document.getElementById('pm-name').value = m.name; document.getElementById('pm-number').value = m.number;
+    document.getElementById('pm-mode').value = m.mode || 'Send Money'; document.getElementById('pm-note').value = m.note || ''; document.getElementById('pm-color').value = m.color || '#8b5cf6';
+    document.getElementById('pm-addmoney').checked = m.forAddMoney !== false; document.getElementById('pm-order').checked = m.forOrder !== false; document.getElementById('pm-active').checked = m.active !== false;
+  }
+  function savePaymentMethod() {
+    const name = document.getElementById('pm-name').value.trim(), number = document.getElementById('pm-number').value.trim();
+    if (!name || !number) return toast('নাম ও নম্বর দিন!');
+    const editId = document.getElementById('pm-edit-id').value;
+    const obj = { id: editId || name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString().slice(-4), name, number, mode: document.getElementById('pm-mode').value.trim() || 'Send Money', note: document.getElementById('pm-note').value.trim(), color: document.getElementById('pm-color').value, forAddMoney: document.getElementById('pm-addmoney').checked, forOrder: document.getElementById('pm-order').checked, active: document.getElementById('pm-active').checked };
+    if (editId) st.paymentMethods = st.paymentMethods.map(m => m.id === editId ? obj : m); else st.paymentMethods.push(obj);
+    resetPmForm(); saveAndSync('Payment Method Synced!');
+  }
+
+  function addPkgRow(pkg = { name: '', price: '', type: 'auto_uid' }) {
+    const row = document.createElement('div');
+    row.className = 'pkg-row grid grid-cols-12 gap-2';
+    row.innerHTML = `<input type="text" placeholder="Package Name" value="${pkg.name || ''}" class="inp col-span-6 pkg-name"><input type="number" placeholder="Price ৳" value="${pkg.price || ''}" class="inp col-span-3 pkg-price"><select class="inp col-span-2 pkg-type"><option value="auto_uid" ${pkg.type==='auto_uid'?'selected':''}>UID</option><option value="unipin_code" ${pkg.type==='unipin_code'?'selected':''}>Code</option><option value="manual" ${pkg.type==='manual'?'selected':''}>Manual</option></select><button type="button" onclick="this.parentElement.remove()" class="col-span-1 bg-rose-600/25 text-rose-300 rounded-xl"><i class="fa-solid fa-xmark"></i></button>`;
+    document.getElementById('pkg-rows').appendChild(row);
+  }
+  function resetCatForm() {
+    document.getElementById('cat-form-title').innerText = 'নতুন ক্যাটাগরি ও প্যাকেজ তৈরি করুন';
+    document.getElementById('cat-edit-id').value = ''; document.getElementById('cat-name').value = ''; document.getElementById('cat-slot').value = '1'; document.getElementById('cat-badge').value = 'Auto / Fast'; document.getElementById('cat-img').value = 'https://placehold.co/400x320/6d28d9/ffffff?text=TOPUP';
+    document.getElementById('pkg-rows').innerHTML = ''; addPkgRow({ name: '25 Diamond', price: 22, type: 'auto_uid' });
+  }
+  function editCat(id) {
+    const c = st.categories.find(x => x.id === id); if (!c) return;
+    showTab('cats');
+    document.getElementById('cat-form-title').innerText = 'ক্যাটাগরি এডিট করুন'; document.getElementById('cat-edit-id').value = c.id; document.getElementById('cat-name').value = c.name; document.getElementById('cat-slot').value = c.slot || 1; document.getElementById('cat-badge').value = c.badge || ''; document.getElementById('cat-img').value = c.img || '';
+    document.getElementById('pkg-rows').innerHTML = ''; (c.packages || []).forEach(p => addPkgRow(p));
+  }
+  function saveCategory() {
+    const name = document.getElementById('cat-name').value.trim(); if (!name) return toast('ক্যাটাগরির নাম দিন!');
+    const pkgs = [...document.querySelectorAll('.pkg-row')].map(r => ({ name: r.querySelector('.pkg-name').value.trim(), price: Number(r.querySelector('.pkg-price').value || 0), type: r.querySelector('.pkg-type').value })).filter(p => p.name && p.price > 0);
+    const editId = Number(document.getElementById('cat-edit-id').value || 0);
+    const obj = { id: editId || Date.now(), name, slot: Number(document.getElementById('cat-slot').value || 1), badge: document.getElementById('cat-badge').value.trim() || 'Fast', img: document.getElementById('cat-img').value.trim() || defaultState.settings.logo, active: true, packages: pkgs };
+    if (editId) st.categories = st.categories.map(c => c.id === editId ? obj : c); else st.categories.push(obj);
+    resetCatForm(); saveAndSync('Category & Packages Synced!');
+  }
+
+  function fillAllForms() {
+    const s = st.settings || {};
+    const map = { name:'siteName', tag:'ownerTag', logo:'logo', admin:'supportTelegram', tg:'telegramChannel', grp:'telegramGroup', yt:'youtubeChannel', mail:'supportEmail', marquee:'marquee', warning:'warning' };
+    Object.keys(map).forEach(k => { const el = document.getElementById('s-' + k); if (el) el.value = s[map[k]] || ''; });
+    document.getElementById('s-banners').value = (st.banners || []).join('\n');
+    const pop = st.popup || {};
+    document.getElementById('pop-enabled').checked = pop.enabled !== false; document.getElementById('pop-title').value = pop.title || ''; document.getElementById('pop-body').value = pop.body || ''; document.getElementById('pop-img').value = pop.img || ''; document.getElementById('pop-btn-text').value = pop.btnText || ''; document.getElementById('pop-btn-url').value = pop.btnUrl || '';
+    const px = st.pixels || {};
+    document.getElementById('px-meta').value = px.metaId || ''; document.getElementById('px-ga').value = px.gaId || ''; document.getElementById('px-head').value = px.customHead || '';
+  }
+
+  function savePopup() { st.popup = { enabled: document.getElementById('pop-enabled').checked, title: document.getElementById('pop-title').value.trim(), body: document.getElementById('pop-body').value, img: document.getElementById('pop-img').value.trim(), btnText: document.getElementById('pop-btn-text').value.trim() || 'দেখুন', btnUrl: document.getElementById('pop-btn-url').value.trim() || '#topup' }; saveAndSync('Welcome Popup Synced!'); }
+  function previewPopup() { const p = st.popup || {}; document.getElementById('prev-pop-img').src = document.getElementById('pop-img').value || p.img; document.getElementById('prev-pop-title').innerText = document.getElementById('pop-title').value || 'Popup'; document.getElementById('prev-pop-body').innerText = document.getElementById('pop-body').value || ''; document.getElementById('prev-pop-btn').innerText = document.getElementById('pop-btn-text').value || 'দেখুন'; document.getElementById('adm-pop-preview').classList.remove('hidden'); }
+  function savePixels() { st.pixels = { metaId: document.getElementById('px-meta').value.trim(), gaId: document.getElementById('px-ga').value.trim(), customHead: document.getElementById('px-head').value }; saveAndSync('Pixels Synced!'); }
+  function saveSettings() {
+    st.settings = { ...st.settings, siteName: document.getElementById('s-name').value.trim(), ownerTag: document.getElementById('s-tag').value.trim(), logo: document.getElementById('s-logo').value.trim(), supportTelegram: document.getElementById('s-admin').value.trim(), telegramChannel: document.getElementById('s-tg').value.trim(), telegramGroup: document.getElementById('s-grp').value.trim(), youtubeChannel: document.getElementById('s-yt').value.trim(), supportEmail: document.getElementById('s-mail').value.trim(), marquee: document.getElementById('s-marquee').value.trim(), warning: document.getElementById('s-warning').value };
+    const b = document.getElementById('s-banners').value.split(/[\n,]+/).map(x => x.trim()).filter(Boolean);
+    if (b.length) st.banners = b;
+    saveAndSync('Settings Synced!');
+  }
+
+  function updateOrderStatus(orderId, status, refundWallet = false) {
+    const idx = (st.orders || []).findIndex(o => String(o.id) === String(orderId));
+    if (idx === -1) return;
+    const o = st.orders[idx];
+    if (refundWallet && o.method === 'Wallet Pay' && o.status !== 'Cancelled') {
+      const u = (st.users || []).find(x => x.email === o.userEmail);
+      if (u) u.balance = Number(u.balance || 0) + Number(o.price || 0);
+    }
+    o.status = status;
+    saveAndSync(`Order #${o.id} → ${status}`);
+  }
+
+  function renderAdmin() {
+    const orders = st.orders || [];
+    document.getElementById('st-users').innerText = (st.users || []).length;
+    document.getElementById('st-orders').innerText = orders.length;
+    document.getElementById('st-am').innerText = (st.addMoneyReqs || []).filter(r => r.status === 'Pending').length;
+    const rev = orders.filter(o => o.status === 'Delivered').reduce((a, b) => a + Number(b.price || 0), 0);
+    document.getElementById('st-rev').innerText = '৳' + rev;
+
+    const q = (document.getElementById('ord-search')?.value || '').trim().toLowerCase();
+    const filteredOrders = orders.filter(o => {
+      const okStatus = ordFilter === 'ALL' || o.status === ordFilter;
+      const okQuery = !q || String(o.id).includes(q) || String(o.uid||'').toLowerCase().includes(q) || String(o.userEmail||'').toLowerCase().includes(q) || String(o.trx||'').toLowerCase().includes(q);
+      return okStatus && okQuery;
+    });
+
+    document.getElementById('adm-orders-list').innerHTML = filteredOrders.map(o => {
+      const badge = o.status === 'Delivered' ? 'bg-emerald-500/20 text-emerald-300' : o.status === 'Cancelled' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300';
+      return `<div class="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-sm">#${o.id}</span>
+            <span class="pill ${badge}">${o.status}</span>
+            <span class="text-fuchsia-300 font-bold">${o.pack} • ৳${o.price}</span>
+          </div>
+          <p class="text-slate-300">User: ${o.userName||''} (${o.userEmail}) • Method: <strong>${o.method}</strong></p>
+          <div class="flex flex-wrap gap-2 pt-0.5">
+            <button type="button" onclick="copyVal('${o.uid}')" class="bg-[#0d0919] border border-violet-500/30 px-2 py-0.5 rounded font-mono">UID: ${o.uid} <i class="fa-regular fa-copy ml-1"></i></button>
+            ${o.trx ? `<button type="button" onclick="copyVal('${o.trx}')" class="bg-[#0d0919] border border-violet-500/30 px-2 py-0.5 rounded font-mono">Trx: ${o.trx} <i class="fa-regular fa-copy ml-1"></i></button>` : ''}
+            ${o.sender ? `<span class="text-slate-400 font-mono">From: ${o.sender}</span>` : ''}
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 shrink-0">
+          <button type="button" onclick="updateOrderStatus(${o.id},'Delivered')" class="bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-lg font-bold">Deliver</button>
+          <button type="button" onclick="updateOrderStatus(${o.id},'Cancelled',true)" class="bg-amber-600 hover:bg-amber-500 px-3 py-1.5 rounded-lg font-bold">Cancel & Refund</button>
+          <button type="button" onclick="st.orders=st.orders.filter(x=>x.id!==${o.id});saveAndSync('Deleted')" class="bg-rose-600/80 hover:bg-rose-600 px-2.5 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>`;
+    }).join('') || '<div class="card p-6 text-center text-xs text-slate-400">কোনো অর্ডার পাওয়া যায়নি</div>';
+
+    document.getElementById('adm-pm-list').innerHTML = (st.paymentMethods || []).map((m, i) => `
+      <div class="card p-3.5 flex items-center justify-between gap-2 text-xs">
+        <div>
+          <p class="font-bold flex items-center gap-2"><span class="w-3 h-3 rounded-full inline-block" style="background:${m.color||'#8b5cf6'}"></span>${m.name} <span class="text-slate-400 font-mono">${m.number}</span></p>
+          <p class="text-slate-400 mt-0.5">${m.mode || 'Send Money'} • ${m.active!==false?'<span class="text-emerald-300">Active</span>':'<span class="text-rose-400">Off</span>'} • ${m.forAddMoney!==false?'AddMoney ':''}${m.forOrder!==false?'Order':''}</p>
+        </div>
+        <div class="flex gap-1.5">
+          <button type="button" onclick="editPm('${m.id}')" class="bg-violet-600 px-3 py-1.5 rounded-lg font-bold">Edit</button>
+          <button type="button" onclick="st.paymentMethods.splice(${i},1);saveAndSync('Deleted')" class="bg-rose-600 px-2.5 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>`).join('');
+
+    document.getElementById('adm-am-list').innerHTML = (st.addMoneyReqs || []).map((r, i) => `<div class="card p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs"><div><p class="font-bold">${r.userEmail} • ৳${r.amount} • ${r.method}</p><p class="text-slate-400">Trx: <button type="button" onclick="copyVal('${r.trx}')" class="text-white font-mono underline">${r.trx}</button> • ${r.sender} • <span class="text-amber-300">${r.status}</span></p></div><div class="flex gap-1.5">${r.status==='Pending'?`<button type="button" onclick="approveAM(${i})" class="bg-emerald-600 px-3 py-1 rounded-lg font-bold">Approve</button><button type="button" onclick="st.addMoneyReqs[${i}].status='Rejected';saveAndSync('Rejected')" class="bg-rose-600 px-3 py-1 rounded-lg font-bold">Reject</button>`:''}</div></div>`).join('') || '<p class="text-xs text-slate-400">কোনো রিকোয়েস্ট নেই</p>';
+    document.getElementById('adm-cats-list').innerHTML = (st.categories || []).map((c, i) => `<div class="card p-3.5 flex items-center justify-between gap-3 text-xs"><div class="flex items-center gap-3 min-w-0"><img src="${c.img}" class="w-12 h-12 rounded-xl object-cover shrink-0"><div class="min-w-0"><p class="font-bold truncate">${c.name} <span class="text-fuchsia-300">(Slot ${c.slot||1})</span></p><p class="text-slate-400">${(c.packages||[]).length} packages</p></div></div><div class="flex gap-1.5 shrink-0"><button type="button" onclick="editCat(${c.id})" class="bg-violet-600 px-3 py-1.5 rounded-lg font-bold">Edit</button><button type="button" onclick="st.categories.splice(${i},1);saveAndSync('Deleted')" class="bg-rose-600 px-3 py-1.5 rounded-lg font-bold">Delete</button></div></div>`).join('');
+    document.getElementById('adm-codes-list').innerHTML = (st.unipinCodes || []).slice(0, 50).map(c => `<div class="card p-2.5 flex justify-between text-xs"><span class="font-mono">${c.code}</span><span class="${c.usedBy?'text-rose-400':'text-emerald-300'}">${c.usedBy?'Used':'Available'}</span></div>`).join('');
+    document.getElementById('adm-vouchers-list').innerHTML = (st.vouchers || []).map((v, i) => `<div class="card p-3 flex justify-between items-center text-xs"><span><strong>${v.code}</strong> • ${v.type==='percent'?v.value+'%':'৳'+v.value}</span><button type="button" onclick="st.vouchers.splice(${i},1);saveAndSync('Deleted')" class="bg-rose-600 px-2.5 py-1 rounded">Delete</button></div>`).join('');
+    document.getElementById('adm-users-list').innerHTML = (st.users || []).map((u, i) => `<div class="card p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs"><div><p class="font-bold">${u.name} (#${u.uid||'N/A'})</p><p class="text-slate-400">${u.email} • Balance: <strong class="text-fuchsia-300">৳${u.balance||0}</strong></p></div><div class="flex gap-1.5"><button type="button" onclick="st.users[${i}].balance=Number(st.users[${i}].balance||0)+100;saveAndSync('+100৳')" class="bg-violet-600 px-2.5 py-1 rounded-lg font-bold">+100৳</button><button type="button" onclick="st.users[${i}].blocked=!st.users[${i}].blocked;saveAndSync('Updated')" class="bg-amber-600 px-2.5 py-1 rounded-lg font-bold">${u.blocked?'Unblock':'Block'}</button></div></div>`).join('');
+  }
+  function approveAM(i) { const r = st.addMoneyReqs[i]; if (!r || r.status !== 'Pending') return; const u = st.users.find(x => x.email === r.userEmail); if (u) u.balance = Number(u.balance||0) + Number(r.amount||0); r.status = 'Approved'; saveAndSync('Approved & Balance Added!'); }
+  function addBulkCodes() { const lines = document.getElementById('bulk-codes').value.split('\n').map(x => x.trim()).filter(Boolean); if (!lines.length) return; lines.forEach(code => st.unipinCodes.unshift({ code, usedBy: null })); document.getElementById('bulk-codes').value = ''; saveAndSync(lines.length + ' codes added'); }
+  function addVoucher() { const code = document.getElementById('v-code').value.trim().toUpperCase(); const type = document.getElementById('v-type').value; const value = Number(document.getElementById('v-val').value||0); if (!code||!value) return; st.vouchers.unshift({ code, type, value, active: true }); document.getElementById('v-code').value = ''; saveAndSync('Voucher added'); }
+
+  if (sessionStorage.getItem('sifat_adm_ok') === '1') {
+    document.getElementById('adm-login-gate').classList.add('hidden');
+    document.getElementById('adm-shell').classList.remove('hidden');
+    resetCatForm(); resetPmForm(); pullCloudState();
+  }
+  setInterval(() => { if (sessionStorage.getItem('sifat_adm_ok') === '1') pullCloudState(false); }, 15000);
+</script>
+</body>
+</html>

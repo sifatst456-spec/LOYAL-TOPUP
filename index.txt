@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sifat TopUp Hub - User Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Hind Siliguri', sans-serif; box-sizing: border-box; }
+    body { background: radial-gradient(circle at top, #1f1140 0%, #090614 60%, #05030b 100%); color: #f8fafc; margin: 0; min-height: 100vh; }
+    .glass { background: rgba(18, 12, 36, 0.94); backdrop-filter: blur(14px); border-color: rgba(168, 85, 247, 0.22); }
+    .card { background: #161029; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; }
+    .btn-grad { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; font-weight: 700; border-radius: 12px; transition: 0.18s; }
+    .btn-grad:hover { filter: brightness(1.08); }
+    .desk-nav-link { display: flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 600; color: #cbd5e1; white-space: nowrap; }
+    .desk-nav-link:hover { background: rgba(139,92,246,0.16); color: #fff; }
+    .desk-nav-cta { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #8b5cf6, #ec4899); white-space: nowrap; }
+    #desk-nav-guest, #desk-nav-user { display: none; align-items: center; gap: 4px; }
+    #desk-nav-guest.is-active, #desk-nav-user.is-active { display: flex; }
+
+    /* Screenshot-matched Welcome Popup */
+    .pop-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .pop-card { background: #ffffff; color: #0f172a; border-radius: 24px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
+    .pop-close-pill {
+      background: #ffffff; color: #1d4ed8; border: 3px solid #2563eb;
+      border-radius: 9999px; padding: 10px 34px; font-weight: 800; font-size: 14px;
+      letter-spacing: 0.04em; box-shadow: 0 12px 28px rgba(37, 99, 235, 0.35);
+      display: inline-flex; align-items: center; gap: 8px; transition: 0.16s;
+    }
+    .pop-close-pill:hover { transform: translateY(-1px); background: #eff6ff; }
+  </style>
+</head>
+<body class="pb-24 lg:pb-10">
+
+  <!-- WELCOME POPUP (Screenshot Style + Customizable from Admin) -->
+  <div id="welcome-popup" class="hidden fixed inset-0 z-50 pop-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closePopup(false)">
+    <div class="w-full max-w-[390px] flex flex-col items-center gap-5">
+      <div class="pop-card w-full">
+        <a id="pop-img-link" href="#topup" onclick="handlePopupCta(event)" class="block">
+          <img id="pop-img" src="https://placehold.co/800x440/1d4ed8/ffffff?text=WELCOME+OFFER" class="w-full h-48 sm:h-52 object-cover block">
+        </a>
+        <div class="px-5 py-5 text-center space-y-2">
+          <h3 id="pop-title" class="text-base sm:text-lg font-bold text-slate-900">স্বাগতম!</h3>
+          <p id="pop-body" class="text-[13px] sm:text-sm font-semibold text-slate-800 leading-relaxed whitespace-pre-line"></p>
+          <div class="pt-1 flex items-center justify-center gap-3">
+            <a id="pop-cta" href="#topup" onclick="handlePopupCta(event)" class="text-xs font-bold text-blue-600 underline underline-offset-4">টপ-আপ দেখুন</a>
+            <button type="button" onclick="closePopup(true)" class="text-xs font-semibold text-slate-400 hover:text-slate-600">আজ আর না</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" onclick="closePopup(false)" class="pop-close-pill">
+        <span>✕</span><span>CLOSE</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 glass border-b">
+    <div class="max-w-6xl mx-auto px-3.5 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" onclick="toggleDrawer(true)" class="w-10 h-10 rounded-xl bg-[#231842] border border-violet-500/30 flex items-center justify-center text-fuchsia-300 shrink-0">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div onclick="showPage('home')" class="flex items-center gap-2.5 cursor-pointer min-w-0">
+          <img id="u-logo" src="https://placehold.co/160x160/8b5cf6/ffffff?text=ST" class="w-10 h-10 rounded-full object-cover border border-fuchsia-400/50 shrink-0">
+          <div class="leading-tight truncate">
+            <div id="u-site-name" class="font-bold text-sm sm:text-base truncate">Sifat TopUp Hub</div>
+            <div id="u-owner-tag" class="text-[10px] text-fuchsia-300 truncate">Official FF TopUp • Sifat</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-1">
+        <div id="desk-nav-guest" class="is-active">
+          <button type="button" onclick="showPage('home')" class="desk-nav-link"><i class="fa-solid fa-house text-fuchsia-300"></i>Home</button>
+          <button type="button" onclick="showPage('tutorial')" class="desk-nav-link"><i class="fa-regular fa-circle-play text-rose-400"></i>Tutorial</button>
+          <button type="button" onclick="showPage('topup-list')" class="desk-nav-link"><i class="fa-solid fa-border-all text-violet-300"></i>TopUp</button>
+          <button type="button" onclick="showPage('contact')" class="desk-nav-link"><i class="fa-solid fa-headset text-sky-300"></i>Contact Us</button>
+          <button type="button" onclick="openAuth('login')" class="desk-nav-link border border-violet-500/30 ml-1">Login</button>
+          <button type="button" onclick="openAuth('reg')" class="desk-nav-cta ml-1">Sign Up</button>
+        </div>
+        <div id="desk-nav-user">
+          <button type="button" onclick="showPage('home')" class="desk-nav-link"><i class="fa-solid fa-house text-fuchsia-300"></i>Home</button>
+          <button type="button" onclick="showPage('orders')" class="desk-nav-link"><i class="fa-solid fa-bag-shopping text-emerald-300"></i>My Orders</button>
+          <button type="button" onclick="showPage('add-money')" class="desk-nav-cta"><i class="fa-solid fa-plus"></i>Add Money</button>
+          <button type="button" onclick="showPage('codes')" class="desk-nav-link"><i class="fa-solid fa-ticket text-amber-300"></i>My Codes</button>
+          <button type="button" onclick="showPage('account')" class="desk-nav-link"><i class="fa-regular fa-user text-sky-300"></i>My Account</button>
+        </div>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="hdr-guest" class="flex items-center gap-1.5 lg:hidden">
+          <button type="button" onclick="openAuth('login')" class="px-3 py-1.5 rounded-xl bg-[#231842] border border-violet-500/30 text-xs font-semibold">Login</button>
+          <button type="button" onclick="openAuth('reg')" class="px-3 py-1.5 rounded-xl btn-grad text-xs">Sign Up</button>
+        </div>
+        <button id="hdr-user" type="button" onclick="showPage('add-money')" class="hidden items-center gap-1.5 bg-[#231842] border border-fuchsia-400/40 px-3 py-1.5 rounded-full text-xs font-bold text-fuchsia-200">
+          <i class="fa-solid fa-wallet text-fuchsia-400"></i><span id="u-header-bal">0৳</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- DRAWER -->
+  <div id="u-drawer-bg" class="hidden fixed inset-0 z-50 bg-black/70" onclick="if(event.target===this)toggleDrawer(false)">
+    <aside class="w-72 max-w-[82vw] h-full glass border-r p-4 flex flex-col justify-between">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+          <div><p id="drw-name" class="font-bold text-sm">Guest User</p><p id="drw-email" class="text-[11px] text-slate-400">Login to sync wallet</p></div>
+          <button type="button" onclick="toggleDrawer(false)" class="text-slate-400 text-lg"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-1 text-sm">
+          <button type="button" onclick="showPage('home');toggleDrawer(false)" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 text-left"><i class="fa-solid fa-house text-fuchsia-400 w-5"></i>Home</button>
+          <button type="button" onclick="showPage('add-money');toggleDrawer(false)" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 text-left"><i class="fa-solid fa-wallet text-emerald-400 w-5"></i>Add Money</button>
+          <button type="button" onclick="showPage('orders');toggleDrawer(false)" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 text-left"><i class="fa-solid fa-bag-shopping text-violet-400 w-5"></i>My Orders</button>
+          <button type="button" onclick="showPage('codes');toggleDrawer(false)" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 text-left"><i class="fa-solid fa-ticket text-amber-400 w-5"></i>My Codes</button>
+          <button type="button" onclick="showPage('uid-checker');toggleDrawer(false)" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 text-left"><i class="fa-solid fa-id-card text-sky-400 w-5"></i>FF UID Checker</button>
+          <button type="button" onclick="showPage('tutorial');toggleDrawer(false)" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 text-left"><i class="fa-regular fa-circle-play text-rose-400 w-5"></i>Tutorials</button>
+          <button type="button" onclick="showPage('account');toggleDrawer(false)" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 text-left"><i class="fa-regular fa-user text-fuchsia-300 w-5"></i>My Account</button>
+        </div>
+      </div>
+      <a id="drw-support" href="https://t.me/" target="_blank" class="btn-grad py-2.5 text-center text-xs"><i class="fa-solid fa-headset mr-1"></i> Support Admin</a>
+    </aside>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-3.5 pt-4 space-y-5">
+    <!-- HOME -->
+    <section id="page-home" class="space-y-4">
+      <div class="relative rounded-2xl overflow-hidden border border-violet-500/25">
+        <img id="u-slider-img" src="https://placehold.co/960x420/4c1d95/f472b6?text=FF+UID+TOPUP+BD" class="w-full h-44 sm:h-64 lg:h-72 object-cover">
+        <div id="u-slider-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5"></div>
+      </div>
+
+      <div class="card px-3.5 py-2.5 flex items-center gap-2.5">
+        <span class="bg-rose-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0">Notice</span>
+        <marquee id="u-marquee" class="text-xs sm:text-sm text-fuchsia-100">স্বাগতম! সঠিক UID দিয়ে অর্ডার করুন।</marquee>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <a id="u-link-tg" href="https://t.me/" target="_blank" class="btn-grad py-3 flex items-center justify-center gap-2 text-xs sm:text-sm"><i class="fa-brands fa-telegram text-base"></i> Join Telegram</a>
+        <a id="u-link-grp" href="https://t.me/" target="_blank" class="bg-[#231842] border border-violet-400/30 rounded-xl py-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold"><i class="fa-solid fa-users text-sky-400"></i> Join Group</a>
+      </div>
+
+      <div class="card p-2.5 flex items-center gap-2">
+        <i class="fa-solid fa-magnifying-glass text-slate-400 ml-2"></i>
+        <input id="u-search" oninput="renderAll()" type="text" placeholder="সার্ভিস বা গেম খুঁজুন..." class="w-full bg-transparent text-sm outline-none px-1">
+      </div>
+
+      <div class="flex items-center justify-between">
+        <h2 class="text-base sm:text-lg font-bold flex items-center gap-2"><span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-violet-400 to-pink-500"></span>TopUp Services</h2>
+        <button type="button" onclick="showPage('topup-list')" class="text-xs text-fuchsia-300 font-semibold">সব দেখুন →</button>
+      </div>
+      <div id="u-cat-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 card p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 text-sm font-bold text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>Live Orders</div>
+            <button type="button" onclick="pullCloudState()" class="text-xs text-slate-400 hover:text-white"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+          </div>
+          <div id="u-live-orders" class="space-y-2"></div>
+        </div>
+        <div class="card p-4 border-l-4 border-l-amber-400 space-y-2 h-fit">
+          <h3 class="text-sm font-bold text-amber-300">Rules & Conditions</h3>
+          <p id="u-warning" class="text-xs sm:text-sm text-slate-300 whitespace-pre-line"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOPUP LIST -->
+    <section id="page-topup-list" class="hidden space-y-4">
+      <h2 class="text-lg font-bold">সকল টপ-আপ সার্ভিস</h2>
+      <div id="u-cat-grid-all" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+    </section>
+
+    <!-- CHECKOUT -->
+    <section id="page-topup" class="hidden max-w-2xl mx-auto space-y-3.5">
+      <button type="button" onclick="showPage('home')" class="text-xs text-fuchsia-300 flex items-center gap-1"><i class="fa-solid fa-arrow-left"></i> Back</button>
+      <div class="card p-3.5 flex items-center gap-3">
+        <img id="topup-img" src="" class="w-16 h-16 rounded-xl object-cover">
+        <div>
+          <h2 id="topup-title" class="font-bold text-base sm:text-lg"></h2>
+          <span id="topup-badge" class="inline-block bg-fuchsia-500/20 text-fuchsia-200 text-[11px] px-2.5 py-0.5 rounded-full mt-1"></span>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <h3 class="text-sm font-bold mb-3">১. প্যাকেজ সিলেক্ট করুন</h3>
+        <div id="topup-packages" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <div class="card p-4 space-y-2.5">
+        <h3 class="text-sm font-bold">২. গেমের আইডি কোড (UID)</h3>
+        <div class="flex gap-2">
+          <input id="ord-uid" type="text" oninput="resetOrderUidResult()" placeholder="Player UID লিখুন" class="flex-1 bg-[#0d0919] border border-violet-500/30 rounded-xl px-3 py-2.5 text-sm outline-none">
+          <button type="button" onclick="copyText(document.getElementById('ord-uid').value.trim(), 'UID কপি হয়েছে!')" class="bg-[#231842] border border-violet-500/30 px-3.5 rounded-xl text-xs"><i class="fa-regular fa-copy"></i></button>
+        </div>
+        <button type="button" onclick="checkUidDemo()" class="w-full bg-[#231842] border border-fuchsia-500/30 text-fuchsia-200 text-xs font-semibold py-2 rounded-xl">আইডির নাম চেক করুন</button>
+        <p id="ord-uid-status" class="text-xs text-emerald-400 hidden"></p>
+      </div>
+
+      <div class="card p-4 space-y-2">
+        <h3 class="text-sm font-bold">ভাউচার / প্রোমো কোড (ঐচ্ছিক)</h3>
+        <div class="flex gap-2">
+          <input id="ord-voucher" type="text" placeholder="যেমন: SIFAT10" class="flex-1 bg-[#0d0919] border border-violet-500/30 rounded-xl px-3 py-2 text-xs uppercase outline-none">
+          <button type="button" onclick="applyVoucher()" class="bg-violet-600 px-4 rounded-xl text-xs font-bold">Apply</button>
+        </div>
+        <p id="ord-voucher-msg" class="text-xs hidden"></p>
+      </div>
+
+      <div class="card p-4 space-y-3">
+        <h3 class="text-sm font-bold">৩. পেমেন্ট মেথড সিলেক্ট করুন</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="choosePay('Wallet Pay')" id="opt-wallet" class="border border-fuchsia-400 bg-fuchsia-500/15 rounded-xl p-3 text-xs font-bold text-center">
+            <i class="fa-solid fa-wallet text-lg block mb-1 text-fuchsia-300"></i> Wallet Pay
+          </button>
+          <button type="button" onclick="openOrderGateway()" id="opt-mfs" class="border border-violet-500/30 bg-[#0d0919] rounded-xl p-3 text-xs font-bold text-center">
+            <i class="fa-solid fa-mobile-screen-button text-lg block mb-1 text-pink-400"></i> মোবাইল ব্যাংকিং
+          </button>
+        </div>
+
+        <div id="ord-mfs-box" class="hidden space-y-3 pt-1">
+          <div id="ord-methods-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          <div id="ord-gateway-card" class="hidden rounded-2xl bg-gradient-to-b from-[#dc2626] to-[#991b1b] p-4 text-white space-y-3">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span id="gw-method-lbl">NAGAD</span>
+              <span>৳ <span id="gw-amt-lbl">0</span></span>
+            </div>
+            <input id="ord-trx" type="text" placeholder="ট্রানজেকশন আইডি দিন (TrxID)" class="w-full bg-white text-slate-900 rounded-xl px-3 py-2.5 text-xs font-semibold outline-none">
+            <ul class="text-xs space-y-1.5 list-disc pl-4 text-rose-50">
+              <li><span id="gw-prov-name">NAGAD</span> থেকে <strong id="gw-mode-lbl">Send Money</strong> করুন।</li>
+              <li class="flex flex-wrap items-center gap-2">
+                <span>নম্বর: <strong id="ord-prov-number" class="font-mono text-amber-200"></strong></span>
+                <button type="button" onclick="copyText(document.getElementById('ord-prov-number').innerText, 'নম্বর কপি হয়েছে!')" class="bg-black/30 px-2.5 py-0.5 rounded text-[11px] font-bold">কপি</button>
+              </li>
+              <li>পরিমাণ: <strong id="gw-amt-rule">0</strong> ৳</li>
+              <li id="gw-note-lbl" class="text-amber-100"></li>
+            </ul>
+            <input id="ord-sender" type="text" placeholder="যে নম্বর থেকে পাঠিয়েছেন (১১ ডিজিট)" class="w-full bg-white/95 text-slate-900 rounded-xl px-3 py-2 text-xs outline-none">
+            <button type="button" onclick="submitOrder()" class="w-full bg-[#881337] hover:bg-[#9f1239] text-white py-3 rounded-xl text-sm font-bold">ভেরিফাই</button>
+          </div>
+        </div>
+
+        <p id="guest-pay-warn" class="text-xs text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-lg px-3 py-2 hidden">
+          <i class="fa-solid fa-circle-info"></i> Please Login To Purchase
+        </p>
+        <button id="ord-submit-btn" type="button" onclick="submitOrder()" class="w-full btn-grad py-3 text-sm">
+          অর্ডার সাবমিট করুন (<span id="ord-total-lbl">0৳</span>)
+        </button>
+      </div>
+    </section>
+
+    <!-- ADD MONEY -->
+    <section id="page-add-money" class="hidden max-w-xl mx-auto space-y-4">
+      <div class="card p-5 bg-gradient-to-br from-[#2d145c] via-[#161029] to-[#4a1345] flex items-center justify-between">
+        <div>
+          <p class="text-xs text-fuchsia-200">Wallet Balance</p>
+          <h2 id="am-bal-big" class="text-3xl font-bold mt-1">0 ৳</h2>
+        </div>
+        <i class="fa-solid fa-wallet text-3xl text-fuchsia-300/70"></i>
+      </div>
+      <div class="bg-white text-slate-900 rounded-2xl p-4 space-y-4 shadow-xl">
+        <div class="text-center space-y-1">
+          <div class="w-12 h-12 rounded-full bg-violet-600 text-white mx-auto flex items-center justify-center font-bold text-sm">PAY</div>
+          <p class="text-xs font-bold text-slate-500">মোবাইল ব্যাংকিং গেটওয়ে</p>
+        </div>
+        <div id="am-preset-grid" class="grid grid-cols-3 gap-2"></div>
+        <input id="am-amt" type="number" oninput="syncAmGateway()" placeholder="টাকার পরিমাণ (৳)" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold outline-none">
+        <div id="am-methods-grid" class="grid grid-cols-2 gap-2.5"></div>
+        <div id="am-gateway-card" class="hidden rounded-2xl bg-gradient-to-b from-[#dc2626] to-[#991b1b] p-4 text-white space-y-3">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span id="am-gw-title">NAGAD</span>
+            <span>৳ <span id="am-gw-amt">0</span></span>
+          </div>
+          <input id="am-tr" type="text" placeholder="ট্রানজেকশন আইডি দিন" class="w-full bg-white text-slate-900 rounded-xl px-3 py-2.5 text-xs font-semibold outline-none">
+          <ul class="text-xs space-y-1.5 list-disc pl-4 text-rose-50">
+            <li><strong id="am-gw-mode">Send Money</strong> করুন।</li>
+            <li class="flex flex-wrap items-center gap-2">
+              <span>নম্বর: <strong id="am-prov-number" class="font-mono text-amber-200"></strong></span>
+              <button type="button" onclick="copyText(document.getElementById('am-prov-number').innerText, 'নম্বর কপি হয়েছে!')" class="bg-black/30 px-2.5 py-0.5 rounded text-[11px] font-bold">কপি</button>
+            </li>
+            <li>পরিমাণ: <strong id="am-gw-rule">0</strong> ৳</li>
+            <li id="am-gw-note" class="text-amber-100"></li>
+          </ul>
+          <input id="am-snd" type="text" placeholder="যে নম্বর থেকে পাঠিয়েছেন (১১ ডিজিট)" class="w-full bg-white/95 text-slate-900 rounded-xl px-3 py-2 text-xs outline-none">
+          <button type="button" onclick="sendAddMoneyReq()" class="w-full bg-[#881337] text-white py-3 rounded-xl text-sm font-bold">ভেরিফাই</button>
+        </div>
+        <button type="button" onclick="sendAddMoneyReq()" class="w-full bg-blue-600 text-white py-3 rounded-xl text-sm font-bold">
+          পে করুন <span id="am-pay-btn-amt">0.00</span>
+        </button>
+      </div>
+      <div class="card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-fuchsia-300">My Transactions</h3>
+          <span id="am-hist-badge" class="bg-[#231842] text-slate-300 text-[11px] px-2.5 py-0.5 rounded-full font-bold">0টি</span>
+        </div>
+        <div id="u-addmoney-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TUTORIAL, CONTACT, ORDERS, CODES, UID CHECKER, ACCOUNT -->
+    <section id="page-tutorial" class="hidden max-w-3xl mx-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-fuchsia-300">Tutorials</h2>
+        <a id="tut-link-yt" href="https://youtube.com/" target="_blank" class="text-xs bg-rose-600/20 border border-rose-500/40 text-rose-300 px-3 py-1.5 rounded-xl font-semibold"><i class="fa-brands fa-youtube mr-1"></i> YouTube Channel</a>
+      </div>
+      <div id="u-tutorials-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <section id="page-contact" class="hidden max-w-lg mx-auto py-6">
+      <div class="card p-6 text-center space-y-3.5">
+        <h2 class="text-xl font-bold">Contact Us</h2>
+        <a id="cnt-admin" href="https://t.me/" target="_blank" class="card p-3.5 flex items-center justify-between text-left"><span class="flex items-center gap-3"><i class="fa-solid fa-headset text-2xl text-fuchsia-400"></i><span class="text-sm font-semibold">Support Admin</span></span><i class="fa-solid fa-chevron-right text-slate-500"></i></a>
+        <a id="cnt-tg" href="https://t.me/" target="_blank" class="card p-3.5 flex items-center justify-between text-left"><span class="flex items-center gap-3"><i class="fa-brands fa-telegram text-2xl text-sky-400"></i><span class="text-sm font-semibold">Telegram Channel</span></span><i class="fa-solid fa-chevron-right text-slate-500"></i></a>
+        <a id="cnt-yt" href="https://youtube.com/" target="_blank" class="card p-3.5 flex items-center justify-between text-left"><span class="flex items-center gap-3"><i class="fa-brands fa-youtube text-2xl text-rose-500"></i><span class="text-sm font-semibold">YouTube Channel</span></span><i class="fa-solid fa-chevron-right text-slate-500"></i></a>
+        <a id="cnt-mail" href="mailto:support@sifattopup.com" class="card p-3.5 flex items-center justify-between text-left"><span class="flex items-center gap-3"><i class="fa-regular fa-envelope text-2xl text-amber-400"></i><span class="text-sm font-semibold">ইমেইল সাপোর্ট</span></span><i class="fa-solid fa-chevron-right text-slate-500"></i></a>
+      </div>
+    </section>
+
+    <section id="page-orders" class="hidden max-w-3xl mx-auto space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">My Orders</h2>
+        <span id="ord-count-badge" class="bg-violet-600/30 text-fuchsia-200 text-xs px-3 py-1 rounded-full font-bold">মোট: 0</span>
+      </div>
+      <div id="u-orders-list" class="space-y-2.5"></div>
+    </section>
+
+    <section id="page-codes" class="hidden max-w-3xl mx-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">My Codes</h2>
+        <span id="code-count-badge" class="bg-violet-600/30 text-fuchsia-200 text-xs px-3 py-1 rounded-full font-bold">মোট: 0</span>
+      </div>
+      <div id="u-codes-list" class="space-y-2.5"></div>
+    </section>
+
+    <section id="page-uid-checker" class="hidden max-w-lg mx-auto space-y-4">
+      <div class="card p-4 space-y-3">
+        <h2 class="font-bold text-base">FF UID CHECKER</h2>
+        <input id="chk-input" type="text" placeholder="প্লেয়ার UID লিখুন" class="w-full bg-[#0d0919] border border-violet-500/30 rounded-xl px-3 py-2.5 text-sm outline-none">
+        <button type="button" onclick="checkUidFull()" class="w-full btn-grad py-2.5 text-sm">চেক করুন</button>
+      </div>
+      <div id="chk-card" class="hidden card p-4 text-center space-y-1">
+        <h3 id="chk-res-name" class="font-bold text-lg"></h3>
+        <p class="text-xs text-fuchsia-300">UID: <strong id="chk-res-uid"></strong></p>
+      </div>
+    </section>
+
+    <section id="page-account" class="hidden max-w-md mx-auto">
+      <div id="u-auth-wrap" class="card p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-2 bg-[#0d0919] p-1 rounded-xl">
+          <button type="button" onclick="setAuthMode('login')" id="m-login" class="bg-violet-600 py-2 rounded-lg text-xs font-bold">Sign In</button>
+          <button type="button" onclick="setAuthMode('reg')" id="m-reg" class="py-2 rounded-lg text-xs font-bold text-slate-400">Create Account</button>
+        </div>
+        <div id="box-login" class="space-y-3">
+          <input id="l-id" type="text" placeholder="Email address" class="w-full bg-[#0d0919] border border-violet-500/30 rounded-xl px-3 py-2.5 text-sm outline-none">
+          <input id="l-pw" type="password" placeholder="Password" class="w-full bg-[#0d0919] border border-violet-500/30 rounded-xl px-3 py-2.5 text-sm outline-none">
+          <button type="button" onclick="doLogin()" class="w-full btn-grad py-2.5 text-sm">Sign In</button>
+        </div>
+        <div id="box-reg" class="hidden space-y-2.5">
+          <input id="r-name" type="text" placeholder="Full name" class="w-full bg-[#0d0919] border border-violet-500/30 rounded-xl px-3 py-2 text-sm outline-none">
+          <input id="r-phone" type="text" placeholder="Phone number" class="w-full bg-[#0d0919] border border-violet-500/30 rounded-xl px-3 py-2 text-sm outline-none">
+          <input id="r-email" type="email" placeholder="Email (@gmail.com)" class="w-full bg-[#0d0919] border border-violet-500/30 rounded-xl px-3 py-2 text-sm outline-none">
+          <input id="r-pass" type="password" placeholder="Password (6+)" class="w-full bg-[#0d0919] border border-violet-500/30 rounded-xl px-3 py-2 text-sm outline-none">
+          <input id="r-pass2" type="password" placeholder="Confirm password" class="w-full bg-[#0d0919] border border-violet-500/30 rounded-xl px-3 py-2 text-sm outline-none">
+          <button type="button" onclick="doRegister()" class="w-full btn-grad py-2.5 text-sm">Create Account</button>
+        </div>
+      </div>
+
+      <div id="u-prof-wrap" class="hidden space-y-4">
+        <div class="card p-5 text-center space-y-2.5 bg-gradient-to-b from-[#25164a] to-[#161029]">
+          <div id="p-avatar" class="w-16 h-16 rounded-full btn-grad mx-auto flex items-center justify-center text-2xl font-bold border-2 border-fuchsia-300/50">U</div>
+          <div>
+            <h3 id="p-name" class="font-bold text-lg text-white"></h3>
+            <p class="text-xs text-fuchsia-300 font-mono mt-0.5">User ID: #<span id="p-uid"></span></p>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-2">
+            <div class="bg-[#0d0919]/80 border border-violet-500/20 rounded-xl p-2.5"><p class="text-[10px] text-slate-400">Balance</p><p id="p-bal" class="text-sm font-bold text-fuchsia-300">৳0</p></div>
+            <div class="bg-[#0d0919]/80 border border-violet-500/20 rounded-xl p-2.5"><p class="text-[10px] text-slate-400">Orders</p><p id="p-ord-cnt" class="text-sm font-bold text-emerald-300">0</p></div>
+            <div class="bg-[#0d0919]/80 border border-violet-500/20 rounded-xl p-2.5"><p class="text-[10px] text-slate-400">Codes</p><p id="p-code-cnt" class="text-sm font-bold text-sky-300">0</p></div>
+          </div>
+        </div>
+        <div class="card p-4 space-y-2.5 text-xs">
+          <p class="font-bold text-slate-300 text-sm">Account Info</p>
+          <div class="flex justify-between py-1 border-b border-white/5"><span class="text-slate-400">Email</span><span id="p-email"></span></div>
+          <div class="flex justify-between py-1"><span class="text-slate-400">Phone</span><span id="p-phone">Not set</span></div>
+        </div>
+        <div class="card p-4 space-y-2.5">
+          <p class="font-bold text-slate-300 text-sm">Support & Community</p>
+          <a id="p-link-admin" href="https://t.me/" target="_blank" class="flex items-center justify-between bg-[#0d0919] border border-fuchsia-500/25 px-3.5 py-2.5 rounded-xl text-xs font-semibold"><span class="flex items-center gap-2.5"><i class="fa-solid fa-headset text-fuchsia-400 text-base"></i> Support Admin</span><i class="fa-solid fa-chevron-right text-slate-500"></i></a>
+          <a id="p-link-tg" href="https://t.me/" target="_blank" class="flex items-center justify-between bg-[#0d0919] border border-sky-500/25 px-3.5 py-2.5 rounded-xl text-xs font-semibold"><span class="flex items-center gap-2.5"><i class="fa-brands fa-telegram text-sky-400 text-base"></i> Telegram Channel</span><i class="fa-solid fa-chevron-right text-slate-500"></i></a>
+          <a id="p-link-yt" href="https://youtube.com/" target="_blank" class="flex items-center justify-between bg-[#0d0919] border border-rose-500/25 px-3.5 py-2.5 rounded-xl text-xs font-semibold"><span class="flex items-center gap-2.5"><i class="fa-brands fa-youtube text-rose-500 text-base"></i> YouTube Channel</span><i class="fa-solid fa-chevron-right text-slate-500"></i></a>
+        </div>
+        <button type="button" onclick="doLogout()" class="w-full bg-rose-600/20 border border-rose-500/40 text-rose-300 py-2.5 rounded-xl text-sm font-bold">Logout</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOBILE BOTTOM NAVS -->
+  <nav id="bot-guest" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 glass border-t border-fuchsia-500/20 px-2 py-2.5 flex justify-around">
+    <button type="button" onclick="showPage('home')" class="flex flex-col items-center text-[10px] text-fuchsia-300"><i class="fa-solid fa-house text-base"></i>Home</button>
+    <button type="button" onclick="showPage('tutorial')" class="flex flex-col items-center text-[10px] text-slate-300"><i class="fa-regular fa-circle-play text-base"></i>Tutorial</button>
+    <button type="button" onclick="showPage('topup-list')" class="flex flex-col items-center text-[10px] text-slate-300"><i class="fa-solid fa-border-all text-base"></i>TopUp</button>
+    <button type="button" onclick="showPage('contact')" class="flex flex-col items-center text-[10px] text-slate-300"><i class="fa-solid fa-headset text-base"></i>Contact Us</button>
+  </nav>
+  <nav id="bot-user" class="hidden lg:hidden fixed bottom-0 left-0 right-0 z-40 glass border-t border-fuchsia-500/20 px-2 py-2 flex justify-around">
+    <button type="button" onclick="showPage('home')" class="flex flex-col items-center text-[10px] text-fuchsia-300"><i class="fa-solid fa-house text-base"></i>Home</button>
+    <button type="button" onclick="showPage('orders')" class="flex flex-col items-center text-[10px] text-slate-300"><i class="fa-solid fa-bag-shopping text-base"></i>My Orders</button>
+    <button type="button" onclick="showPage('add-money')" class="-mt-6 w-12 h-12 rounded-full btn-grad flex items-center justify-center text-lg border-4 border-[#090614]"><i class="fa-solid fa-plus"></i></button>
+    <button type="button" onclick="showPage('codes')" class="flex flex-col items-center text-[10px] text-slate-300"><i class="fa-solid fa-ticket text-base"></i>My Codes</button>
+    <button type="button" onclick="showPage('account')" class="flex flex-col items-center text-[10px] text-slate-300"><i class="fa-regular fa-user text-base"></i>My Account</button>
+  </nav>
+
+  <div id="u-toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white px-4 py-2 rounded-full text-xs font-semibold"></div>
+
+<script>
+  const SUPABASE_URL = "https://wglzzthnyrjoycuzmbcg.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_hLbs6eDsyrQaSi6kKBuv_Q_PcVLBHPN";
+  const STATE_ID = "sifat_topup_v3";
+  const sbHeaders = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' };
+
+  const defaultState = {
+    settings: {
+      siteName: "Sifat TopUp Hub", ownerTag: "Official FF TopUp • Sifat",
+      logo: "https://placehold.co/160x160/8b5cf6/ffffff?text=ST",
+      supportTelegram: "https://t.me/", telegramChannel: "https://t.me/", telegramGroup: "https://t.me/",
+      youtubeChannel: "https://youtube.com/", supportEmail: "support@sifattopup.com",
+      addMoneyAmounts: [22, 50, 100, 200, 500, 1000],
+      marquee: "স্বাগতম! সঠিক UID দিয়ে অর্ডার করুন।",
+      warning: "১. সঠিক Player ID দিয়ে অর্ডার করুন।\n২. ভুল আইডিতে অর্ডার হলে রিফান্ড দেওয়া হবে না।"
+    },
+    paymentMethods: [
+      { id: "bkash", name: "bKash", number: "01700000000", mode: "Send Money", note: "রেফারেন্সে নিজের ইউজার ইমেইল দিন।", color: "#e11d48", active: true, forAddMoney: true, forOrder: true },
+      { id: "nagad", name: "Nagad", number: "01736734514", mode: "Send Money", note: "সঠিক TrxID না দিলে ভেরিফাই হবে না।", color: "#ea580c", active: true, forAddMoney: true, forOrder: true }
+    ],
+    popup: {
+      enabled: true,
+      title: "বিশ্বস্ত ও দ্রুত গেম টপ-আপ",
+      body: "সবথেকে কম দামে টপ করার জন্য সেরা ওয়েবসাইট। ১০০% বিশ্বস্ত ও দ্রুত ডেলিভারিতে অর্ডার করুন নিশ্চিন্তে ❤️",
+      img: "https://placehold.co/800x440/1d4ed8/ffffff?text=SIFAT+TOPUP+BD",
+      btnText: "টপ-আপ দেখুন",
+      btnUrl: "#topup"
+    },
+    pixels: { metaId: "", gaId: "", customHead: "" },
+    banners: ["https://placehold.co/960x420/4c1d95/f472b6?text=FF+UID+TOPUP+BD"],
+    tutorials: [{ title: "কীভাবে UID TopUp করবেন", url: "https://youtube.com/" }],
+    categories: [
+      { id: 1, name: "UID TOPUP (BD)", slot: 1, badge: "Auto / Fast", active: true, img: "https://placehold.co/400x320/6d28d9/ffffff?text=UID+TOPUP", packages: [
+        { name: "25 Diamond", price: 22, type: "auto_uid" },
+        { name: "115 Diamond", price: 79, type: "auto_uid" }
+      ]}
+    ],
+    vouchers: [{ code: "SIFAT10", type: "percent", value: 10, minOrder: 20, maxUses: 100, used: 0, active: true }],
+    unipinCodes: [], users: [], currentUserEmail: null, orders: [], addMoneyReqs: []
+  };
+
+  function mergeState(raw) {
+    if (!raw || typeof raw !== 'object') return structuredClone(defaultState);
+    const merged = {
+      ...structuredClone(defaultState),
+      ...raw,
+      settings: { ...defaultState.settings, ...(raw.settings || {}) },
+      popup: { ...defaultState.popup, ...(raw.popup || {}) },
+      pixels: { ...defaultState.pixels, ...(raw.pixels || {}) }
+    };
+    if (!Array.isArray(merged.paymentMethods) || !merged.paymentMethods.length) {
+      merged.paymentMethods = structuredClone(defaultState.paymentMethods);
+    }
+    return merged;
+  }
+
+  let st = mergeState(JSON.parse(localStorage.getItem('sifat_topup_v3') || 'null'));
+  let curCat = null, curPack = null, appliedVoucher = null, payMode = 'Wallet Pay', ordMethod = null, amMethod = null, slideI = 0, popupShownOnce = false;
+
+  function injectPixels() {
+    const px = st.pixels || {};
+    document.querySelectorAll('[data-dyn-pixel]').forEach(n => n.remove());
+    if (px.metaId) {
+      const s = document.createElement('script'); s.setAttribute('data-dyn-pixel', '1');
+      s.textContent = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${px.metaId}');fbq('track','PageView');`;
+      document.head.appendChild(s);
+    }
+    if (px.gaId) {
+      const g1 = document.createElement('script'); g1.async = true; g1.src = `https://www.googletagmanager.com/gtag/js?id=${px.gaId}`; g1.setAttribute('data-dyn-pixel', '1');
+      const g2 = document.createElement('script'); g2.setAttribute('data-dyn-pixel', '1'); g2.textContent = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${px.gaId}');`;
+      document.head.appendChild(g1, g2);
+    }
+    if (px.customHead) {
+      const wrap = document.createElement('div'); wrap.setAttribute('data-dyn-pixel', '1'); wrap.innerHTML = px.customHead;
+      [...wrap.children].forEach(el => document.head.appendChild(el));
+    }
+  }
+
+  function maybeShowPopup() {
+    const p = st.popup || {};
+    const hiddenToday = localStorage.getItem('sifat_pop_hide_date') === new Date().toISOString().slice(0, 10);
+    if (p.enabled === false || hiddenToday || popupShownOnce) return;
+    popupShownOnce = true;
+    const url = p.btnUrl || '#topup';
+    document.getElementById('pop-title').innerText = p.title || 'স্বাগতম!';
+    document.getElementById('pop-body').innerText = p.body || '';
+    document.getElementById('pop-img').src = p.img || defaultState.popup.img;
+    document.getElementById('pop-img-link').href = url;
+    document.getElementById('pop-cta').innerText = p.btnText || 'এখনই দেখুন';
+    document.getElementById('pop-cta').href = url;
+    document.getElementById('welcome-popup').classList.remove('hidden');
+  }
+  function closePopup(hideToday) {
+    document.getElementById('welcome-popup').classList.add('hidden');
+    if (hideToday) localStorage.setItem('sifat_pop_hide_date', new Date().toISOString().slice(0, 10));
+  }
+  function handlePopupCta(e) {
+    const url = (st.popup?.btnUrl || '').trim();
+    closePopup(false);
+    if (!url || url === '#topup') { e.preventDefault(); showPage('topup-list'); }
+  }
+
+  async function pullCloudState() {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/site_state?id=eq.${encodeURIComponent(STATE_ID)}&select=data`, { headers: sbHeaders });
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows.length && rows[0].data) {
+        const localEmail = st.currentUserEmail || localStorage.getItem('sifat_cur_email') || null;
+        st = mergeState(rows[0].data);
+        if (localEmail && st.users.some(u => u.email === localEmail)) st.currentUserEmail = localEmail;
+        localStorage.setItem('sifat_topup_v3', JSON.stringify(st));
+        injectPixels(); renderAll(); maybeShowPopup();
+      }
+    } catch (_) {}
+  }
+  async function pushCloudState() {
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/site_state?on_conflict=id`, {
+        method: 'POST', headers: { ...sbHeaders, 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify([{ id: STATE_ID, data: st, updated_at: new Date().toISOString() }])
+      });
+    } catch (_) {}
+  }
+  function saveSt() { localStorage.setItem('sifat_topup_v3', JSON.stringify(st)); if (st.currentUserEmail) localStorage.setItem('sifat_cur_email', st.currentUserEmail); pushCloudState(); }
+  function showToast(m) { const el = document.getElementById('u-toast'); el.innerText = m; el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 2200); }
+  function copyText(t, m) { if (!t) return; navigator.clipboard?.writeText(t); showToast(m); }
+  function toggleDrawer(o) { document.getElementById('u-drawer-bg').classList.toggle('hidden', !o); }
+  function openAuth(m) { setAuthMode(m); showPage('account'); }
+
+  function showPage(id) {
+    document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+    document.getElementById('page-' + id).classList.remove('hidden');
+    if (id === 'orders') renderOrders();
+    if (id === 'codes') renderCodes();
+    if (id === 'account') renderProfile();
+    if (id === 'add-money') { renderAddMoneyPresets(); renderAddMoneyMethods(); renderAddMoneyHistory(); }
+    if (id === 'tutorial') renderTutorials();
+    window.scrollTo(0, 0);
+  }
+
+  function getFinalPrice() {
+    if (!curPack) return 0;
+    let p = Number(curPack.price || 0);
+    if (appliedVoucher) {
+      const d = appliedVoucher.type === 'percent' ? (p * appliedVoucher.value / 100) : Number(appliedVoucher.value || 0);
+      p = Math.max(1, Math.round(p - d));
+    }
+    return p;
+  }
+
+  function renderAuthChrome() {
+    const u = st.users.find(x => x.email === st.currentUserEmail);
+    const logged = !!u;
+    document.getElementById('hdr-guest').classList.toggle('hidden', logged);
+    document.getElementById('hdr-user').classList.toggle('hidden', !logged);
+    document.getElementById('desk-nav-guest').classList.toggle('is-active', !logged);
+    document.getElementById('desk-nav-user').classList.toggle('is-active', logged);
+    document.getElementById('bot-guest').classList.toggle('hidden', logged);
+    document.getElementById('bot-user').classList.toggle('hidden', !logged);
+    if (u) {
+      document.getElementById('u-header-bal').innerText = (u.balance || 0) + '৳';
+      document.getElementById('am-bal-big').innerText = (u.balance || 0) + ' ৳';
+      document.getElementById('drw-name').innerText = 'Hi, ' + u.name;
+      document.getElementById('drw-email').innerText = u.email;
+    }
+    const gWarn = document.getElementById('guest-pay-warn');
+    const subBtn = document.getElementById('ord-submit-btn');
+    if (gWarn && subBtn) {
+      gWarn.classList.toggle('hidden', logged);
+      subBtn.innerHTML = logged ? `অর্ডার সাবমিট করুন (<span id="ord-total-lbl">${getFinalPrice()}৳</span>)` : 'Login';
+    }
+    const amt = getFinalPrice();
+    document.getElementById('gw-amt-lbl').innerText = amt;
+    document.getElementById('gw-amt-rule').innerText = amt;
+  }
+
+  function renderAll() {
+    const s = st.settings || {};
+    const adminLink = s.supportTelegram || 'https://t.me/';
+    const tgLink = s.telegramChannel || adminLink;
+    const ytLink = s.youtubeChannel || 'https://youtube.com/';
+
+    document.getElementById('u-site-name').innerText = s.siteName;
+    document.getElementById('u-owner-tag').innerText = s.ownerTag;
+    document.getElementById('u-logo').src = s.logo;
+    document.getElementById('u-marquee').innerText = s.marquee;
+    document.getElementById('u-warning').innerText = s.warning;
+    document.getElementById('u-link-tg').href = tgLink;
+    document.getElementById('u-link-grp').href = s.telegramGroup || tgLink;
+    document.getElementById('cnt-admin').href = adminLink;
+    document.getElementById('cnt-tg').href = tgLink;
+    document.getElementById('cnt-yt').href = ytLink;
+    document.getElementById('tut-link-yt').href = ytLink;
+    document.getElementById('drw-support').href = adminLink;
+    document.getElementById('cnt-mail').href = 'mailto:' + s.supportEmail;
+    renderAuthChrome();
+
+    const q = (document.getElementById('u-search')?.value || '').trim().toLowerCase();
+    const cats = [...(st.categories || [])].filter(c => c.active !== false).sort((a, b) => (a.slot || 99) - (b.slot || 99));
+    const filtered = cats.filter(c => !q || c.name.toLowerCase().includes(q));
+    const html = list => list.map(c => `<div onclick="openCat(${c.id})" class="card overflow-hidden cursor-pointer hover:border-fuchsia-400/60"><img src="${c.img}" class="w-full h-28 sm:h-32 object-cover"><div class="p-2.5 text-center"><h3 class="text-xs sm:text-sm font-bold truncate">${c.name}</h3></div></div>`).join('');
+    document.getElementById('u-cat-grid').innerHTML = html(filtered);
+    document.getElementById('u-cat-grid-all').innerHTML = html(cats);
+
+    const live = (st.orders || []).slice(0, 6);
+    document.getElementById('u-live-orders').innerHTML = live.length ? live.map(o => `<div class="bg-[#0d0919] border border-violet-500/20 rounded-xl p-2.5 flex justify-between text-xs"><div><p class="font-bold">${o.userName||'Player'}</p><p class="text-[11px] text-slate-400">${o.pack} - ৳${o.price}</p></div><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${o.status==='Delivered'?'bg-emerald-500/20 text-emerald-300':'bg-sky-500/20 text-sky-300'}">${o.status}</span></div>`).join('') : '<p class="text-xs text-slate-400 text-center py-2">এখনো কোনো অর্ডার নেই</p>';
+    tickSlider();
+  }
+
+  function tickSlider() {
+    const banners = st.banners?.length ? st.banners : defaultState.banners;
+    slideI = slideI % banners.length;
+    document.getElementById('u-slider-img').src = banners[slideI];
+    document.getElementById('u-slider-dots').innerHTML = banners.map((_, i) => `<span class="h-2 rounded-full ${i===slideI?'w-5 bg-fuchsia-400':'w-2 bg-white/50'}"></span>`).join('');
+  }
+  setInterval(() => { slideI++; tickSlider(); }, 3500);
+  setInterval(pullCloudState, 12000);
+
+  function getActiveMethods(scope) {
+    return (st.paymentMethods || []).filter(m => m.active !== false && (scope === 'order' ? m.forOrder !== false : m.forAddMoney !== false));
+  }
+
+  function openCat(id) {
+    curCat = st.categories.find(c => c.id === id); if (!curCat) return;
+    curPack = null; appliedVoucher = null; ordMethod = null;
+    document.getElementById('ord-gateway-card').classList.add('hidden');
+    document.getElementById('topup-img').src = curCat.img;
+    document.getElementById('topup-title').innerText = curCat.name;
+    document.getElementById('topup-badge').innerText = curCat.badge || 'Fast';
+    document.getElementById('topup-packages').innerHTML = (curCat.packages || []).map((p, i) => `<button type="button" onclick="pickP(${i})" id="pk-${i}" class="border border-violet-500/30 bg-[#0d0919] rounded-xl p-3 text-center"><p class="text-xs font-bold">${p.name}</p><p class="text-xs text-fuchsia-300 mt-0.5">৳ ${p.price}</p></button>`).join('');
+    renderOrderMethods(); renderAuthChrome(); showPage('topup');
+  }
+  function pickP(i) { curPack = curCat.packages[i]; curCat.packages.forEach((_, idx) => { document.getElementById('pk-' + idx).className = idx === i ? "border border-fuchsia-400 bg-fuchsia-500/20 rounded-xl p-3 text-center" : "border border-violet-500/30 bg-[#0d0919] rounded-xl p-3 text-center"; }); renderAuthChrome(); }
+  function applyVoucher() {
+    const msg = document.getElementById('ord-voucher-msg'); msg.classList.remove('hidden');
+    if (!curPack) { msg.className = 'text-xs text-rose-400'; msg.innerText = 'আগে প্যাকেজ সিলেক্ট করুন।'; return; }
+    const code = document.getElementById('ord-voucher').value.trim().toUpperCase();
+    const v = (st.vouchers || []).find(x => x.code.toUpperCase() === code && x.active !== false);
+    if (!v) { appliedVoucher = null; msg.className = 'text-xs text-rose-400'; msg.innerText = 'ভুল ভাউচার।'; return; }
+    appliedVoucher = v; msg.className = 'text-xs text-emerald-400'; msg.innerText = `✓ Applied! নতুন দাম: ${getFinalPrice()}৳`; renderAuthChrome();
+  }
+  function choosePay(m) {
+    payMode = m;
+    document.getElementById('opt-wallet').className = "border border-fuchsia-400 bg-fuchsia-500/15 rounded-xl p-3 text-xs font-bold text-center";
+    document.getElementById('opt-mfs').className = "border border-violet-500/30 bg-[#0d0919] rounded-xl p-3 text-xs font-bold text-center";
+    document.getElementById('ord-mfs-box').classList.add('hidden');
+    document.getElementById('ord-submit-btn').classList.remove('hidden');
+  }
+  function openOrderGateway() {
+    if (!curPack) return showToast('আগে প্যাকেজ সিলেক্ট করুন!');
+    payMode = 'MFS Pay';
+    document.getElementById('opt-mfs').className = "border border-fuchsia-400 bg-fuchsia-500/15 rounded-xl p-3 text-xs font-bold text-center";
+    document.getElementById('opt-wallet').className = "border border-violet-500/30 bg-[#0d0919] rounded-xl p-3 text-xs font-bold text-center";
+    document.getElementById('ord-mfs-box').classList.remove('hidden');
+    document.getElementById('ord-submit-btn').classList.add('hidden');
+    renderOrderMethods(); renderAuthChrome();
+  }
+  function renderOrderMethods() {
+    const list = getActiveMethods('order');
+    document.getElementById('ord-methods-grid').innerHTML = list.map(m => `
+      <button type="button" onclick="selectOrdMethod('${m.id}')" id="ord-m-${m.id}" style="border-color:${ordMethod?.id===m.id?m.color:'transparent'};color:${m.color||'#0f172a'}" class="bg-white rounded-xl p-2.5 text-xs font-bold border-2 truncate">${m.name}</button>
+    `).join('') || '<p class="text-xs text-slate-400 col-span-full">কোনো মেথড সক্রিয় নেই</p>';
+  }
+  function selectOrdMethod(id) {
+    const m = getActiveMethods('order').find(x => x.id === id); if (!m) return;
+    ordMethod = m; renderOrderMethods();
+    document.getElementById('gw-method-lbl').innerText = m.name.toUpperCase();
+    document.getElementById('gw-prov-name').innerText = m.name.toUpperCase();
+    document.getElementById('gw-mode-lbl').innerText = m.mode || 'Send Money';
+    document.getElementById('ord-prov-number').innerText = m.number;
+    document.getElementById('gw-note-lbl').innerText = m.note || '';
+    document.getElementById('ord-gateway-card').classList.remove('hidden');
+    renderAuthChrome();
+  }
+  function resetOrderUidResult() { document.getElementById('ord-uid-status').classList.add('hidden'); }
+  function checkUidDemo() { const uid = document.getElementById('ord-uid').value.trim(); if (uid.length < 4) return showToast('সঠিক UID লিখুন!'); const el = document.getElementById('ord-uid-status'); el.innerText = `✓ UID: ${uid} • Player_${uid.slice(-4)}`; el.classList.remove('hidden'); }
+
+  function submitOrder() {
+    if (!st.currentUserEmail) return openAuth('login');
+    if (!curPack) return showToast('প্যাকেজ সিলেক্ট করুন!');
+    const uid = document.getElementById('ord-uid').value.trim(); if (uid.length < 4) return showToast('সঠিক UID লিখুন!');
+    const u = st.users.find(x => x.email === st.currentUserEmail); if (u.blocked) return showToast('অ্যাকাউন্ট ব্লক!');
+    const price = getFinalPrice(); let method = payMode, sender = '', trx = '';
+    if (payMode === 'Wallet Pay') { if (Number(u.balance || 0) < price) return showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই!'); u.balance = Number(u.balance) - price; }
+    else { if (!ordMethod) return showToast('মেথড সিলেক্ট করুন!'); trx = document.getElementById('ord-trx').value.trim(); sender = document.getElementById('ord-sender').value.trim(); if (trx.length < 6 || !/^01[3-9]\d{8}$/.test(sender)) return showToast('সঠিক TrxID ও ১১ ডিজিট নম্বর দিন!'); method = ordMethod.name; }
+    st.orders.unshift({ id: Math.floor(10000 + Math.random()*90000), userEmail: u.email, userName: u.name, uid, pack: curPack.name, price, method, sender, trx, status: 'Pending', time: new Date().toLocaleString('bn-BD') });
+    saveSt(); renderAll(); showToast('অর্ডার জমা হয়েছে!'); showPage('orders');
+  }
+
+  function renderAddMoneyPresets() { document.getElementById('am-preset-grid').innerHTML = (st.settings.addMoneyAmounts || [22,50,100,500]).map(a => `<button type="button" onclick="document.getElementById('am-amt').value=${a}; syncAmGateway();" class="bg-slate-100 hover:bg-slate-200 py-2 rounded-xl text-xs font-bold text-slate-800">৳ ${a}</button>`).join(''); syncAmGateway(); }
+  function renderAddMoneyMethods() {
+    const list = getActiveMethods('add');
+    document.getElementById('am-methods-grid').innerHTML = list.map(m => `
+      <button type="button" onclick="pickAmMethod('${m.id}')" style="border-color:${amMethod?.id===m.id?'#dc2626':'#e2e8f0'};color:${m.color||'#0f172a'}" class="border-2 rounded-xl py-3 px-2 text-sm font-bold truncate ${amMethod?.id===m.id?'bg-rose-50':''}">${m.name}</button>
+    `).join('') || '<p class="text-xs text-slate-500 col-span-full text-center">কোনো মেথড সক্রিয় নেই</p>';
+  }
+  function syncAmGateway() { const a = Number(document.getElementById('am-amt').value || 0); document.getElementById('am-pay-btn-amt').innerText = a.toFixed(2); document.getElementById('am-gw-amt').innerText = a; document.getElementById('am-gw-rule').innerText = a; }
+  function pickAmMethod(id) {
+    const m = getActiveMethods('add').find(x => x.id === id); if (!m) return;
+    amMethod = m; renderAddMoneyMethods();
+    document.getElementById('am-gw-title').innerText = m.name.toUpperCase();
+    document.getElementById('am-gw-mode').innerText = m.mode || 'Send Money';
+    document.getElementById('am-prov-number').innerText = m.number;
+    document.getElementById('am-gw-note').innerText = m.note || '';
+    document.getElementById('am-gateway-card').classList.remove('hidden');
+    syncAmGateway();
+  }
+  function sendAddMoneyReq() {
+    if (!st.currentUserEmail) return openAuth('login');
+    const amount = Number(document.getElementById('am-amt').value), trx = document.getElementById('am-tr').value.trim(), sender = document.getElementById('am-snd').value.trim();
+    if (!amMethod) { const first = getActiveMethods('add')[0]; if (first) pickAmMethod(first.id); return showToast('আগে মেথড সিলেক্ট করুন!'); }
+    if (amount < 10 || trx.length < 6 || !/^01[3-9]\d{8}$/.test(sender)) return showToast('টাকার পরিমাণ, TrxID ও ১১ ডিজিট নম্বর দিন!');
+    const u = st.users.find(x => x.email === st.currentUserEmail);
+    st.addMoneyReqs.unshift({ id: Date.now(), userEmail: u.email, userName: u.name, method: amMethod.name, amount, sender, trx, status: 'Pending' });
+    saveSt(); showToast('ভেরিফাই রিকোয়েস্ট পাঠানো হয়েছে!'); document.getElementById('am-tr').value = ''; document.getElementById('am-snd').value = ''; renderAddMoneyHistory();
+  }
+  function renderAddMoneyHistory() { const mine = (st.addMoneyReqs || []).filter(r => r.userEmail === st.currentUserEmail); document.getElementById('am-hist-badge').innerText = mine.length + 'টি'; document.getElementById('u-addmoney-list').innerHTML = mine.length ? mine.map(r => `<div class="bg-[#0d0919] p-2.5 rounded-xl text-xs flex justify-between"><span>${r.amount}৳ • ${r.method} (${r.trx})</span><span class="text-amber-300">${r.status}</span></div>`).join('') : '<p class="text-xs text-slate-400 text-center py-2">কোনো লেনদেন নেই</p>'; }
+  function renderOrders() { const mine = (st.orders || []).filter(o => o.userEmail === st.currentUserEmail); document.getElementById('ord-count-badge').innerText = 'মোট: ' + mine.length; document.getElementById('u-orders-list').innerHTML = mine.length ? mine.map(o => `<div class="card p-3.5 text-xs flex justify-between"><div><p class="font-bold">#${o.id} • ${o.pack} (${o.price}৳)</p><p class="text-slate-400">UID: ${o.uid} • ${o.method}</p></div><span class="text-amber-300">${o.status}</span></div>`).join('') : '<div class="card p-8 text-center text-slate-400 text-sm">কোনো অর্ডার পাওয়া যায়নি</div>'; }
+  function renderCodes() { const mine = (st.unipinCodes || []).filter(c => c.usedBy === st.currentUserEmail); document.getElementById('code-count-badge').innerText = 'মোট: ' + mine.length; document.getElementById('u-codes-list').innerHTML = mine.length ? mine.map(c => `<div class="card p-3.5 flex justify-between items-center text-xs"><span class="font-mono text-emerald-300">${c.code}</span><button type="button" onclick="copyText('${c.code}','কপি হয়েছে!')" class="bg-violet-600 px-3 py-1 rounded-lg font-bold">Copy</button></div>`).join('') : '<div class="card p-8 text-center text-slate-400 space-y-1"><i class="fa-solid fa-ticket text-2xl text-slate-600 mb-1"></i><p class="text-sm font-semibold text-slate-300">এখনো কোনো কোড নেই</p><p class="text-xs">ভাউচার কিনলে আপনার কোডগুলো এখানে জমা থাকবে।</p></div>'; }
+  function renderTutorials() { document.getElementById('u-tutorials-list').innerHTML = (st.tutorials || []).map(t => `<a href="${t.url}" target="_blank" class="card p-4 flex items-center gap-3 text-sm font-bold"><i class="fa-solid fa-play text-fuchsia-300"></i>${t.title}</a>`).join(''); }
+  function checkUidFull() { const uid = document.getElementById('chk-input').value.trim(); if (uid.length < 4) return showToast('UID দিন!'); document.getElementById('chk-res-uid').innerText = uid; document.getElementById('chk-res-name').innerText = 'OP_PLAYER_' + uid.slice(-4); document.getElementById('chk-card').classList.remove('hidden'); }
+  function setAuthMode(m) {
+    const isLogin = m === 'login';
+    document.getElementById('box-login').classList.toggle('hidden', !isLogin);
+    document.getElementById('box-reg').classList.toggle('hidden', isLogin);
+    document.getElementById('m-login').className = isLogin ? 'bg-violet-600 py-2 rounded-lg text-xs font-bold text-white' : 'py-2 rounded-lg text-xs font-bold text-slate-400';
+    document.getElementById('m-reg').className = !isLogin ? 'bg-violet-600 py-2 rounded-lg text-xs font-bold text-white' : 'py-2 rounded-lg text-xs font-bold text-slate-400';
+  }
+  function doRegister() { const name = document.getElementById('r-name').value.trim(), phone = document.getElementById('r-phone').value.trim(), email = document.getElementById('r-email').value.trim().toLowerCase(), pass = document.getElementById('r-pass').value, pass2 = document.getElementById('r-pass2').value; if (name.length < 2 || !email.includes('@') || pass.length < 6 || pass !== pass2) return showToast('তথ্য সঠিক নয়!'); if (st.users.some(u => u.email === email)) return showToast('ইমেইল আছে!'); st.users.unshift({ uid: Math.floor(10000+Math.random()*90000), name, phone, email, pass, balance: 0, blocked: false }); st.currentUserEmail = email; saveSt(); renderAll(); showPage('account'); showToast('রেজিস্ট্রেশন সফল!'); }
+  function doLogin() { const email = document.getElementById('l-id').value.trim().toLowerCase(), pw = document.getElementById('l-pw').value; const u = st.users.find(x => x.email === email && x.pass === pw); if (!u) return showToast('ভুল তথ্য!'); if (u.blocked) return showToast('ব্লকড!'); st.currentUserEmail = u.email; saveSt(); renderAll(); showPage('home'); showToast('লগইন সফল!'); }
+  function doLogout() { st.currentUserEmail = null; localStorage.removeItem('sifat_cur_email'); saveSt(); renderAll(); showPage('home'); }
+  function renderProfile() {
+    const u = st.users.find(x => x.email === st.currentUserEmail);
+    document.getElementById('u-auth-wrap').classList.toggle('hidden', !!u);
+    document.getElementById('u-prof-wrap').classList.toggle('hidden', !u);
+    if (!u) return;
+    if (!u.uid) { u.uid = Math.floor(10000 + Math.random() * 90000); saveSt(); }
+    const s = st.settings || {};
+    document.getElementById('p-avatar').innerText = (u.name || 'U').trim().charAt(0).toUpperCase();
+    document.getElementById('p-name').innerText = u.name || 'User';
+    document.getElementById('p-uid').innerText = u.uid;
+    document.getElementById('p-bal').innerText = '৳ ' + (u.balance || 0);
+    document.getElementById('p-ord-cnt').innerText = (st.orders || []).filter(o => o.userEmail === u.email).length;
+    document.getElementById('p-code-cnt').innerText = (st.unipinCodes || []).filter(c => c.usedBy === u.email).length;
+    document.getElementById('p-email').innerText = u.email;
+    document.getElementById('p-phone').innerText = u.phone || 'Not set';
+    document.getElementById('p-link-admin').href = s.supportTelegram || 'https://t.me/';
+    document.getElementById('p-link-tg').href = s.telegramChannel || s.supportTelegram || 'https://t.me/';
+    document.getElementById('p-link-yt').href = s.youtubeChannel || 'https://youtube.com/';
+  }
+
+  injectPixels(); renderAll(); maybeShowPopup(); pullCloudState();
+</script>
+</body>
+</html>
