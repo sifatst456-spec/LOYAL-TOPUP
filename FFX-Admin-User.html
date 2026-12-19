@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FFX Topup & Admin Suite</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --primary: #6d28d9;
+      --primary-2: #4f46e5;
+      --danger: #dc2626;
+      --ok: #16a34a;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { font-weight: 800; font-size: 18px; color: var(--primary); }
+    .pill { background: #ede9fe; color: var(--primary); padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+    .wrap { max-width: 980px; margin: 16px auto; padding: 0 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.03); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 15px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    .btn {
+      width: 100%; border: 0; border-radius: 12px; padding: 13px 16px; font-weight: 700; font-size: 15px; cursor: pointer;
+      background: linear-gradient(90deg, var(--primary), var(--primary-2)); color: #fff;
+    }
+    .btn.secondary { background: #f3f4f6; color: var(--text); width: auto; padding: 9px 14px; }
+    .btn.ok { background: var(--ok); width: auto; padding: 7px 12px; font-size: 13px; }
+    .btn.danger { background: var(--danger); width: auto; padding: 7px 12px; font-size: 13px; }
+    .methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .method {
+      border: 2px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; font-weight: 700; cursor: pointer; background: #fff;
+    }
+    .method.active { border-color: var(--primary); background: #f5f3ff; color: var(--primary); }
+    .notice-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 14px; padding: 14px; margin-top: 10px; }
+    .copy-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; padding: 8px 12px; border-radius: 10px; margin: 8px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; }
+    .badge { padding: 4px 8px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+    .pending { background: #fef3c7; color: #92400e; }
+    .approved { background: #dcfce7; color: #166534; }
+    .rejected { background: #fee2e2; color: #991b1b; }
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 99;
+      background: #dc2626; color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 700;
+      display: none; box-shadow: 0 8px 24px rgba(0,0,0,.18); max-width: 92vw; text-align: center;
+    }
+    .toast.ok { background: #16a34a; }
+    nav.bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px; gap: 6px; z-index: 20;
+    }
+    nav.bottom button { border: 0; background: transparent; padding: 8px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    nav.bottom button.active { background: #ede9fe; color: var(--primary); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <header>
+    <div class="brand" id="siteTitle">FFX TOPUP</div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <div class="pill" id="walletPill">৳ 0.00</div>
+      <button class="btn secondary" onclick="openAdminGate()">Admin</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- USER: TOPUP / STORE -->
+    <section id="tab-store" class="card">
+      <h2 style="margin-top:0;">UID Topup & Packages</h2>
+      <div class="grid">
+        <div>
+          <label>Free Fire UID</label>
+          <input id="uidInput" placeholder="যেমন: 123456789" />
+        </div>
+        <div>
+          <label>প্যাকেজ নির্বাচন করুন</label>
+          <select id="pkgSelect"></select>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="placeOrder()">অর্ডার কনফার্ম করুন</button>
+      </div>
+      <p id="uidResult" style="color:var(--muted);margin-top:10px;font-size:13px;"></p>
+    </section>
+
+    <!-- USER: ADD MONEY (VIDEO FLOW) -->
+    <section id="tab-addmoney" class="card hidden">
+      <div id="step-amount">
+        <h2 style="margin-top:0;">Enter Amount</h2>
+        <label>AMOUNT (৳)</label>
+        <input id="amountInput" type="number" min="10" placeholder="50" />
+        <p style="color:var(--ok);font-size:13px;margin:8px 0 12px;">✓ Amount will be added to your wallet</p>
+        <button class="btn" id="btnAddMoney" onclick="goGateway()">Add Money Securely →</button>
+      </div>
+
+      <div id="step-gateway" class="hidden">
+        <button class="btn secondary" onclick="backToAmount()">← ফিরে যান</button>
+        <h3 style="margin:12px 0 6px;">মোবাইল ব্যাংকিং — পে করুন <span id="payAmountText">৳ 0.00</span></h3>
+        <div class="methods">
+          <div class="method active" data-m="Nagad" onclick="selectMethod(this)">নগদ</div>
+          <div class="method" data-m="Rocket" onclick="selectMethod(this)">রকেট</div>
+          <div class="method" data-m="Upay" onclick="selectMethod(this)">উপায়</div>
+        </div>
+
+        <div class="notice-box">
+          <label style="color:#fff;">ট্রানজেকশন আইডি দিন</label>
+          <input id="trxInput" placeholder="Transaction ID লিখুন" style="background:#fff;color:#111;" />
+          <div class="copy-row">
+            <span>এই নম্বরে টাকা পাঠান: <strong id="methodNumber">01736736527</strong></span>
+            <button class="btn secondary" onclick="copyNumber()">কপি</button>
+          </div>
+          <ul style="margin:8px 0 12px;padding-left:18px;font-size:13px;">
+            <li>*167# ডায়াল করে বা অ্যাপ থেকে Send Money করুন।</li>
+            <li>টাকার পরিমাণ: <strong id="instAmount">50</strong></li>
+            <li>টাকা পাঠিয়ে TrxID লিখে ভেরিফাই চাপুন।</li>
+          </ul>
+          <button class="btn" id="btnVerify" onclick="submitTrx()">ভেরিফাই</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- USER: ORDERS & WALLET LOGS -->
+    <section id="tab-orders" class="card hidden">
+      <h3 style="margin-top:0;">অর্ডার ও অ্যাড মানি হিস্ট্রি</h3>
+      <table>
+        <thead><tr><th>টাইপ</th><th>বিস্তারিত</th><th>টাকা</th><th>স্ট্যাটাস</th></tr></thead>
+        <tbody id="userHistoryBody"></tbody>
+      </table>
+    </section>
+
+    <!-- ADMIN PANEL (PIN LOCKED) -->
+    <section id="tab-admin" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;">Admin Control Panel</h2>
+        <button class="btn secondary" onclick="switchTab('store')">User View</button>
+      </div>
+
+      <div class="grid" style="margin-top:14px;">
+        <div>
+          <label>Site Name</label>
+          <input id="cfgTitle" />
+        </div>
+        <div>
+          <label>Nagad Number</label>
+          <input id="cfgNagad" />
+        </div>
+        <div>
+          <label>Rocket Number</label>
+          <input id="cfgRocket" />
+        </div>
+        <div>
+          <label>Upay Number</label>
+          <input id="cfgUpay" />
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn secondary" onclick="saveConfig()">সেটিংস সেভ করুন</button>
+      </div>
+
+      <h3 style="margin-top:20px;">Pending Add Money Requests</h3>
+      <table>
+        <thead><tr><th>Method</th><th>Amount</th><th>TrxID</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="adminReqBody"></tbody>
+      </table>
+
+      <h3 style="margin-top:20px;">Orders</h3>
+      <table>
+        <thead><tr><th>UID</th><th>Package</th><th>Price</th><th>Status</th></tr></thead>
+        <tbody id="adminOrderBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <nav class="bottom">
+    <button id="nav-store" class="active" onclick="switchTab('store')">Home</button>
+    <button id="nav-addmoney" onclick="switchTab('addmoney')">Add Money</button>
+    <button id="nav-orders" onclick="switchTab('orders')">Orders</button>
+    <button id="nav-admin" onclick="openAdminGate()">Admin</button>
+  </nav>
+
+  <script>
+    const ADMIN_PIN = "1234"; // ডেমো পিন — প্রোডাকশনে ব্যাকএন্ড অথ ব্যবহার করুন
+    const DEFAULT_STATE = {
+      wallet: 0,
+      selectedMethod: "Nagad",
+      pendingAmount: 0,
+      config: {
+        title: "FFX TOPUP",
+        numbers: { Nagad: "01736736527", Rocket: "01700000000", Upay: "01800000000" }
+      },
+      packages: [
+        { name: "115 Diamonds", price: 85 },
+        { name: "240 Diamonds", price: 170 },
+        { name: "Weekly Membership", price: 160 }
+      ],
+      requests: [],
+      orders: []
+    };
+
+    let state = JSON.parse(localStorage.getItem("ffx_suite_state") || "null") || structuredClone(DEFAULT_STATE);
+    let adminUnlocked = false;
+
+    function persist() {
+      localStorage.setItem("ffx_suite_state", JSON.stringify(state));
+      renderAll();
+    }
+
+    function showToast(msg, ok = false) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = "toast" + (ok ? " ok" : "");
+      t.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => (t.style.display = "none"), 3200);
+    }
+
+    function switchTab(tab) {
+      for (const id of ["store", "addmoney", "orders", "admin"]) {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
+        const nav = document.getElementById("nav-" + id);
+        if (nav) nav.classList.toggle("active", id === tab);
+      }
+      renderAll();
+    }
+
+    function openAdminGate() {
+      if (adminUnlocked) return switchTab("admin");
+      const pin = prompt("Admin PIN দিন (Demo: 1234):");
+      if (pin === ADMIN_PIN) {
+        adminUnlocked = true;
+        showToast("Admin প্যানেল আনলক হয়েছে", true);
+        switchTab("admin");
+      } else if (pin !== null) {
+        showToast("ভুল Admin PIN!");
+      }
+    }
+
+    function goGateway() {
+      const amt = Number(document.getElementById("amountInput").value);
+      if (!amt || amt < 10) return showToast("কমপক্ষে ৳10 লিখুন");
+      const btn = document.getElementById("btnAddMoney");
+      btn.textContent = "Processing...";
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.textContent = "Add Money Securely →";
+        btn.disabled = false;
+        state.pendingAmount = amt;
+        document.getElementById("step-amount").classList.add("hidden");
+        document.getElementById("step-gateway").classList.remove("hidden");
+        document.getElementById("payAmountText").textContent = `৳ ${amt.toFixed(2)}`;
+        document.getElementById("instAmount").textContent = amt;
+        updateMethodUI();
+      }, 600);
+    }
+
+    function backToAmount() {
+      document.getElementById("step-gateway").classList.add("hidden");
+      document.getElementById("step-amount").classList.remove("hidden");
+    }
+
+    function selectMethod(el) {
+      document.querySelectorAll(".method").forEach(m => m.classList.remove("active"));
+      el.classList.add("active");
+      state.selectedMethod = el.dataset.m;
+      updateMethodUI();
+    }
+
+    function updateMethodUI() {
+      document.getElementById("methodNumber").textContent = state.config.numbers[state.selectedMethod] || "01736736527";
+    }
+
+    function copyNumber() {
+      const num = document.getElementById("methodNumber").textContent;
+      navigator.clipboard?.writeText(num);
+      showToast("কপি হয়েছে!", true);
+    }
+
+    function submitTrx() {
+      const trx = document.getElementById("trxInput").value.trim();
+      if (trx.length < 6) return showToast("সঠিক Transaction ID লিখুন");
+      const btn = document.getElementById("btnVerify");
+      btn.textContent = "Checking...";
+      btn.disabled = true;
+
+      setTimeout(() => {
+        btn.textContent = "ভেরিফাই";
+        btn.disabled = false;
+        // ডেমো: 'VERIFY' দিয়ে শুরু হলে অটো-পেন্ডিং, নাহলে ভিডিওর মতো সতর্কবার্তা দেখিয়ে রিকোয়েস্ট লগ করে
+        const req = {
+          id: Date.now(),
+          method: state.selectedMethod,
+          amount: state.pendingAmount || 50,
+          trx,
+          status: "pending"
+        };
+        state.requests.unshift(req);
+        persist();
+        showToast("ট্রানজেকশন আইডি পাওয়া যায়নি! Admin প্যানেলে রিকোয়েস্ট পাঠানো হয়েছে।");
+      }, 900);
+    }
+
+    function approveReq(id, approve) {
+      const req = state.requests.find(r => r.id === id);
+      if (!req || req.status !== "pending") return;
+      req.status = approve ? "approved" : "rejected";
+      if (approve) state.wallet += Number(req.amount);
+      persist();
+      showToast(approve ? "ব্যালেন্স অ্যাড হয়েছে" : "রিকোয়েস্ট বাতিল হয়েছে", approve);
+    }
+
+    function placeOrder() {
+      const uid = document.getElementById("uidInput").value.trim();
+      const idx = Number(document.getElementById("pkgSelect").value);
+      const pkg = state.packages[idx];
+      if (!uid) return showToast("UID দিন");
+      if (state.wallet < pkg.price) return showToast("ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই। Add Money করুন।");
+      state.wallet -= pkg.price;
+      state.orders.unshift({ uid, pkg: pkg.name, price: pkg.price, status: "completed" });
+      persist();
+      document.getElementById("uidResult").textContent = `UID ${uid} এর জন্য ${pkg.name} অর্ডার সম্পন্ন হয়েছে।`;
+      showToast("অর্ডার সফল হয়েছে!", true);
+    }
+
+    function saveConfig() {
+      state.config.title = document.getElementById("cfgTitle").value.trim() || "FFX TOPUP";
+      state.config.numbers.Nagad = document.getElementById("cfgNagad").value.trim();
+      state.config.numbers.Rocket = document.getElementById("cfgRocket").value.trim();
+      state.config.numbers.Upay = document.getElementById("cfgUpay").value.trim();
+      persist();
+      showToast("সেটিংস সেভ হয়েছে", true);
+    }
+
+    function renderAll() {
+      document.getElementById("siteTitle").textContent = state.config.title;
+      document.getElementById("walletPill").textContent = `৳ ${Number(state.wallet).toFixed(2)}`;
+      document.getElementById("pkgSelect").innerHTML = state.packages
+        .map((p, i) => `<option value="${i}">${p.name} — ৳${p.price}</option>`).join("");
+
+      document.getElementById("cfgTitle").value = state.config.title;
+      document.getElementById("cfgNagad").value = state.config.numbers.Nagad;
+      document.getElementById("cfgRocket").value = state.config.numbers.Rocket;
+      document.getElementById("cfgUpay").value = state.config.numbers.Upay;
+
+      const userRows = [
+        ...state.requests.map(r => `<tr><td>Add Money</td><td>${r.method} (${r.trx})</td><td>৳${r.amount}</td><td><span class="badge ${r.status}">${r.status}</span></td></tr>`),
+        ...state.orders.map(o => `<tr><td>Order</td><td>UID ${o.uid} - ${o.pkg}</td><td>৳${o.price}</td><td><span class="badge approved">${o.status}</span></td></tr>`)
+      ];
+      document.getElementById("userHistoryBody").innerHTML = userRows.join("") || `<tr><td colspan="4">কোনো হিস্ট্রি নেই</td></tr>`;
+
+      document.getElementById("adminReqBody").innerHTML = state.requests.map(r => `
+        <tr>
+          <td>${r.method}</td><td>৳${r.amount}</td><td>${r.trx}</td>
+          <td><span class="badge ${r.status}">${r.status}</span></td>
+          <td>${r.status === "pending"
+            ? `<button class="btn ok" onclick="approveReq(${r.id},true)">Approve</button> <button class="btn danger" onclick="approveReq(${r.id},false)">Reject</button>`
+            : "-"}</td>
+        </tr>`).join("") || `<tr><td colspan="5">কোনো রিকোয়েস্ট নেই</td></tr>`;
+
+      document.getElementById("adminOrderBody").innerHTML = state.orders.map(o => `
+        <tr><td>${o.uid}</td><td>${o.pkg}</td><td>৳${o.price}</td><td>${o.status}</td></tr>
+      `).join("") || `<tr><td colspan="4">কোনো অর্ডার নেই</td></tr>`;
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
